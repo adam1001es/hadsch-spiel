@@ -275,7 +275,7 @@ export function createBorrow(ctx, opts) {
   }
   function setAuto(dest) {
     if (dest.intercity) { // über die Autobahn in die andere Stadt
-      const kind = drive.veh.kind; exit(false); ctx.borrowed = { kind, from: where };
+      const kind = drive.veh.kind; carry('roadtrip', [where, dest.intercity, { vehicle: kind }]); exit(false); ctx.borrowed = { kind, from: where };
       return (ctx.roadtrip || ctx.drive)?.(where, dest.intercity, { vehicle: kind }); // eigene Fahrt auf der Strecke
     }
     mode = 'auto'; autoName = dest.label; lastKey = '';
@@ -445,7 +445,7 @@ export function createBorrow(ctx, opts) {
   }
 
   // ---------- Fallschirm: aus dem Helikopter abspringen (der leere Helikopter sinkt langsam zu Boden) ----------
-  const para = createParachute(ctx, { player, ground, colliders, noLand, onLand: () => ui.actions(opts.baseActions || []) });
+  const para = createParachute(ctx, { player, ground: (x, z) => airGround(x, z, player.pos.y), colliders, noLand, landHook: (p) => (p.y > ground(p.x, p.z) + 1 ? opts.onRoofLand?.(p) : false), onLand: () => ui.actions(opts.baseActions || []) }); // Dächer zählen als Landeplatz
   const sinking = []; // leere Helikopter, die landen
   function jumpOut() {
     if (!drive || !drive.spec.air) return;
@@ -475,6 +475,9 @@ export function createBorrow(ctx, opts) {
   let pax = null, joinCand = null;
   const letter = (id) => multi?.stateOf?.(id)?.i || 'Mitspieler';
   const freeSeat = (kind) => { for (let i = 1; i < seatsOf(kind); i++) if (![...crewSeat.values()].includes(i)) return i; return 0; };
+  // Ortswechsel mit Mitfahrern (Autobahn, Ankunft in der Stadt, Rastplatz): Mitfahrer wechseln mit und steigen dort wieder ein
+  function carry(fn, args) { if (!crew.length || !multi) return; multi.send('ride', { a: 'trip', to: '*', fn, args }); crew.length = 0; crewSeat.clear(); asks.clear(); }
+  let rejoinT = 0;
   function handOver(id) {
     if (!drive || !multi) return;
     const D = drive, P = D.P, others = crew.filter((c) => c !== id).concat(myId);
@@ -554,18 +557,30 @@ export function createBorrow(ctx, opts) {
       const seat = freeSeat(drive.veh.kind);
       if (!seat) { multi.send('ride', { a: 'full', to: from.id }); return; }
       crew.push(from.id); crewSeat.set(from.id, seat); multi.send('ride', { a: 'ok', to: from.id, seat }); ui.toast(who + ' fährt mit 👥', 2200); lastKey = '';
-    } else if (d.a === 'ok') { if (!drive) { if (pax) { pax.d = from.id; pax.si = d.seat; ctx.ride = { d: from.id, si: d.seat }; } else { enterPax(from.id, d.seat); ui.toast('Du fährst bei ' + who + ' mit – wische zum Umschauen', 2600); } } }
+    } else if (d.a === 'ok') { ctx.rejoin = null; if (!drive) { if (pax) { pax.d = from.id; pax.si = d.seat; ctx.ride = { d: from.id, si: d.seat }; } else { enterPax(from.id, d.seat); ui.toast('Du fährst bei ' + who + ' mit – wische zum Umschauen', 2600); } } }
     else if (d.a === 'full') ui.toast('Kein Platz mehr frei', 2000);
     else if (d.a === 'leave') { const i = crew.indexOf(from.id); if (i >= 0) { crew.splice(i, 1); crewSeat.delete(from.id); asks.delete(from.id); lastKey = ''; ui.toast(who + ' ist ausgestiegen', 1800); } }
     else if (d.a === 'out') { if (pax && pax.d === from.id) { leavePax(true); if (d.jump && !para.active) ui.toast(who + ' ist abgesprungen', 2000); } }
     else if (d.a === 'ask') { if (drive && crew.includes(from.id)) { asks.add(from.id); lastKey = ''; ui.toast(who + ' möchte ' + (drive.spec.air ? 'fliegen' : 'fahren') + ' – unten „Steuer an ' + who + ' geben“', 3200); } }
     else if (d.a === 'take') { if (pax && pax.d === from.id) takeOver(d, from); }
+    else if (d.a === 'trip') { // Fahrer fährt an einen anderen Ort: mitkommen und dort wieder einsteigen
+      if (!pax || pax.d !== from.id) return;
+      ctx.rejoin = { d: from.id, t: performance.now() }; leavePax(true, true); ctx.borrowed = null;
+      const a = d.args || [];
+      if (d.fn === 'roadtrip') ctx.roadtrip?.(a[0], a[1], { ...(a[2] || {}), passenger: true });
+      else if (d.fn === 'city') ctx.city?.('bus', a[1]);
+      else if (d.fn === 'restStop') { ctx.rejoin = null; ctx.restStop?.(a[0], a[1]); }
+    }
   });
   // „Mitfahren“: leuchtet am Fahrzeug eines Mitspielers, wenn ein Platz frei ist
   if (multi) interact.add({ objs: [], color: 'blue', radius: 9, near: 8, key: 'ride-join', pos: (v) => (joinCand ? v.set(joinCand.f.x, 0, joinCand.f.z) : v.set(1e9, 0, 1e9)), when: () => !!joinCand && !drive && !pax,
     label: () => '👥 Mitfahren bei ' + (joinCand?.o.i || 'Mitspieler'), run: () => { if (!joinCand) return; multi.send('ride', { a: 'join', to: joinCand.o.id }); ui.toast('Frage zum Mitfahren …', 1500); } });
   function rideUpdate(dt) {
     if (!multi?.status) return;
+    if (ctx.rejoin && !pax && !drive) { // nach dem Ortswechsel beim selben Fahrer wieder einsteigen
+      if (performance.now() - ctx.rejoin.t > 30000) ctx.rejoin = null;
+      else if ((rejoinT -= dt) <= 0) { rejoinT = 1.5; if (multi.vehOf(ctx.rejoin.d)) multi.send('ride', { a: 'join', to: ctx.rejoin.d }); }
+    }
     joinCand = null;
     if (!drive && !pax) {
       let bd = 1e9;
@@ -625,6 +640,7 @@ export function createBorrow(ctx, opts) {
       for (const P of parked) P.owner?.update?.(dt, 0);
       talk.update();
     },
+    carry,
     rent(kind, x, z, h, lv) { if (drive) return; const P = addRental(kind, x, z, h, { lv }); enter(P); }, // Probefahrt, eigenes Auto
     get flick() { return flick; }, get passenger() { return pax; }, handOver, enterPax, leavePax, enter, stunt, jumpOut, parachute: para,
     dispose() { para.dispose(); offRide?.(); ctx.crew = null; ctx.ride = null; ctx.myVehicle = null; ctx.vehPose = null; engine.setViewShift?.(null); talk.clear(); pad.remove(); setup.remove(); document.body.classList.remove('driving'); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); if (drive) { player.ride = null; ctx.vehicle = null; } },

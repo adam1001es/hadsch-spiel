@@ -206,7 +206,7 @@ export function createShops(ctx, { world, player, interact, fronts, onTestDrive,
   }
 
   // ---------- Aussichtsplattform auf einem Hochhaus ----------
-  let deck = null, towerOut = null;
+  let deck = null, towerOut = null, savedCols = null;
   function addTower(tw) {
     if (!tw) return;
     const { x, z, w, d, h } = tw, inset = Math.min(4, Math.min(w, d) * 0.12), bw = w - inset * 2, bd = d - inset * 2, hv = Math.abs(Math.sin(x * 12.9898 + z * 78.233)) % 1;
@@ -222,8 +222,8 @@ export function createShops(ctx, { world, player, interact, fronts, onTestDrive,
     const ld = new THREE.Group(); ld.position.set(side.x, 0, side.z); ld.rotation.y = side.ry; world.add(ld);
     box(ld, 3.2, 3.2, 0.1, doorMat, 0, 1.6, 0); box(ld, 3.6, 0.25, 0.3, M.gold, 0, 3.3, 0.1);
     const out = { x: side.x + Math.sin(side.ry) * 2, z: side.z + Math.cos(side.ry) * 2, h: side.ry }; towerOut = out;
-    interact.add({ obj: ld, color: 'blue', radius: 8, near: 2.6, x: out.x, z: out.z, key: 'tower-up', label: '🛗 ' + T.elevatorUp(Math.round(y)), when: () => !inRoom && !roof && !api.towerBusy, run: () => { back = out; roof = deck; player.teleport(x, z + 2, 0); ui.toast(T.onTop(Math.round(y)), 2600); } });
-    interact.add({ objs: [], color: 'blue', radius: 4, near: 2.2, x, z: z + 1.6, key: 'tower-down', label: '🛗 ' + T.elevatorDown, when: () => roof === deck, run: () => { roof = null; if (back) player.teleport(back.x, back.z, back.h); } });
+    interact.add({ obj: ld, color: 'blue', radius: 8, near: 2.6, x: out.x, z: out.z, key: 'tower-up', label: '🛗 ' + T.elevatorUp(Math.round(y)), when: () => !inRoom && !roof && !api.towerBusy, run: () => { back = out; roof = deck; savedCols = player.colliders; player.colliders = [api.collider]; player.teleport(x, z + 2.5, 0); /* oben nur Geländer und Aufzughaus (die Gebäude-Kollision würde an den Rand schieben) */ ui.toast(T.onTop(Math.round(y)), 2600); } });
+    interact.add({ objs: [], color: 'blue', radius: 4, near: 2.2, x, z: z + 1.6, key: 'tower-down', label: '🛗 ' + T.elevatorDown, when: () => roof === deck, run: () => { roof = null; if (savedCols) { player.colliders = savedCols; savedCols = null; } if (back) player.teleport(back.x, back.z, back.h); } });
   }
 
   const api = {

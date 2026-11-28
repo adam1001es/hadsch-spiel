@@ -383,7 +383,12 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   const inBox = (x, z, cx, cz, hw, hd) => Math.abs(x - cx) < hw && Math.abs(z - cz) < hd;
   const noLand = (x, z) => (medina ? (inBox(x, z, 0, 0, 155, 115) ? BORROW.noLandNabawi : null) : (inBox(x, z, 115, -7, 228, 210) ? BORROW.noLandKaaba : null))
     || (L.mosques.some((m) => Math.hypot(x - m.x, z - m.z) < 14) ? BORROW.noLandMosque : null);
-  const borrow = createBorrow(ctx, { player, interact, traffic, stands, colliders, ground: groundH, noLand, destinations, roof: roofAt,
+  const roofLand = (P) => { // mit dem Fallschirm auf einem Dach gelandet: dort stehen (auch auf Kronen/Aufsätzen)
+    const f = towers.footprints.find((q) => { const r = roofHeight(q, P.x, P.z); return r != null && Math.abs(r - P.y) < 2.5; }); if (!f || !f.roof) return false;
+    const onCrown = f.crown && Math.abs(f.crown.top - P.y) < 2.5;
+    onRoof = onCrown ? { ...f, roof: { ...f.roof, y: f.crown.top, w: f.crown.w, d: f.crown.d }, crown: null } : f; groundColliders = player.colliders; player.colliders = [roofCollider];
+    ui.toast('Auf dem Dach gelandet! 🪂 Abspringen oder mit dem Helikopter abholen', 3000); return true; };
+  const borrow = createBorrow(ctx, { player, interact, traffic, stands, colliders, ground: groundH, noLand, destinations, roof: roofAt, onRoofLand: roofLand,
     onRoofExit: (D) => { const f = towers.footprints.find((q) => roofHeight(q, D.x, D.z) != null && Math.abs(roofHeight(q, D.x, D.z) - D.y) < 2.5); if (!f || !f.roof) return false; if (f.crown && Math.abs(f.crown.top - D.y) < 2.5 && f !== deckTower) { ui.toast('Auf der Turmspitze kann man nicht aussteigen – auf dem flachen Dach landen', 2600); return 'no'; } onRoof = f.crown && f === deckTower ? { ...f, roof: { ...f.roof, y: f.crown.top, w: f.crown.w, d: f.crown.d }, crown: null } : f; groundColliders = player.colliders; player.colliders = [roofCollider]; ui.toast('Du stehst auf dem Dach – 🪂 Abspringen oder wieder einsteigen', 3000); return true; }, offroad: (x, z) => h(x, z) > 1.5 || wild.rampH(x, z) > -1e8, route: vroute, map, where, baseActions,
     avoid: (x, z) => (z > RZ - 1 && z < RZ + 21) || Math.hypot(x - HP[0], z - HP[1]) < 16 || Math.hypot(x - ST[0] - 4, z - ST[1]) < 12,
     people: () => { const out = agents ? agents.list.slice() : []; for (const o of ctx.multi?.status?.().others || []) if (o.x != null && o.s === ctx.stationIndex) out.push(o); return out; } });

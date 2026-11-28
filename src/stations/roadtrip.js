@@ -51,7 +51,7 @@ function ribbon(world, path, z0, z1, width, mat, ground, step = 6) {
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true; world.add(m); return m;
 }
 
-export function create(ctx, { from = 'mecca', to = 'medina', vehicle = 'sedan', at = null } = {}) {
+export function create(ctx, { from = 'mecca', to = 'medina', vehicle = 'sedan', at = null, passenger = false } = {}) {
   const { engine, sky, ui } = ctx;
   const world = engine.world, mobile = engine.isMobile;
   ui.el.day.textContent = T.day; ui.el.title.textContent = T.title(to);
@@ -164,7 +164,7 @@ export function create(ctx, { from = 'mecca', to = 'medina', vehicle = 'sedan', 
   const prayer = createPrayer(ctx, { city: 'mecca', player, qibla: () => ({ x: 0, z: 0 }) });
   prayer.interact = interact;
   for (const m of mosques) interact.add(prayer.spot({ obj: m.obj, x: m.v.x - Math.sign(m.v.side) * 10, z: m.v.z, key: 'pray-' + m.v.id, radius: 16 }));
-  interact.add({ obj: new THREE.Group(), color: 'gold', radius: 30, near: 14, x: REST_X - 20, z: REST_Z, key: 'rest', label: T.rest, run() { ctx.borrowed = { kind: borrow.drive?.veh.kind || vehicle }; ctx.restStop?.(from, to); } });
+  interact.add({ obj: new THREE.Group(), color: 'gold', radius: 30, near: 14, x: REST_X - 20, z: REST_Z, key: 'rest', label: T.rest, run() { if (borrow.passenger) return; ctx.borrowed = { kind: borrow.drive?.veh.kind || vehicle }; borrow.carry('restStop', [from, to]); ctx.restStop?.(from, to); } });
 
   const pathPts = (path, zFrom, zTo, step = 18) => { const pts = [], dir = Math.sign(zTo - zFrom); for (let z = zFrom; dir > 0 ? z < zTo : z > zTo; z += dir * step) pts.push({ x: path(z), z }); pts.push({ x: path(zTo), z: zTo }); return pts; };
   const destinations = [
@@ -192,12 +192,12 @@ export function create(ctx, { from = 'mecca', to = 'medina', vehicle = 'sedan', 
   });
   const borrow = createBorrow(ctx, { player, interact, colliders, ground, noLand, destinations, route, map, where: from, baseActions: [],
     avoid: (x, z) => Math.abs(x - roadX(z)) < 12 });
-  borrow.arriveWith(vehicle, start.x, start.z, hd);
+  if (!passenger) borrow.arriveWith(vehicle, start.x, start.z, hd); // Mitfahrer: steigt beim Fahrer wieder ein (borrow: ctx.rejoin)
   ui.info(`<p>${T.intro}</p>`); ui.el.panel.classList.add('collapsed');
   ctx.debugLife = { borrow, ground, COURSES };
 
   let done = false, villageSeen = '', prev = null;
-  const arrive = (c) => { if (done) return; done = true; const D2 = borrow.drive; ctx.borrowed = D2 ? { kind: D2.veh.kind } : null; ui.toast(T.arrive(c), 2500); ctx.city?.(D2 ? 'car' : 'bus', c); };
+  const arrive = (c) => { if (done || borrow.passenger || ctx.rejoin) return; done = true; const D2 = borrow.drive; if (D2) borrow.carry('city', ['car', c]); ctx.borrowed = D2 ? { kind: D2.veh.kind } : null; ui.toast(T.arrive(c), 2500); ctx.city?.(D2 ? 'car' : 'bus', c); };
   return {
     update(dt) {
       prayer.update(dt);

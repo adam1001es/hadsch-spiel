@@ -21,7 +21,7 @@ export function makeCanopy() {
 }
 
 // opts: { player, ground(x, z), colliders, onLand() }
-export function createParachute(ctx, { player, ground, colliders = [], onLand = null, noLand = () => null }) {
+export function createParachute(ctx, { player, ground, colliders = [], onLand = null, noLand = () => null, landHook = null }) {
   const { engine, ui, input } = ctx;
   const cam = engine.camera, camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
   const canopy = makeCanopy(); canopy.visible = false; engine.world.add(canopy);
@@ -34,7 +34,8 @@ export function createParachute(ctx, { player, ground, colliders = [], onLand = 
   function land() {
     const s = S; S = null; canopy.visible = false; ctx.para = null;
     player.ride = null; player.freeze(false); player.fig.root.rotation.set(0, s.h, 0); player.fig.pose('stand');
-    const q = { x: player.pos.x, z: player.pos.z }; resolve(q, 0.4, colliders); player.teleport(q.x, q.z, s.h);
+    if (landHook?.(player.pos)) player.teleport(player.pos.x, player.pos.z, s.h); // z. B. auf einem Dach gelandet
+    else { const q = { x: player.pos.x, z: player.pos.z }; resolve(q, 0.4, colliders); player.teleport(q.x, q.z, s.h); }
     ui.counter(''); ui.toast('Gelandet! 🪂', 1800); onLand?.();
   }
   function ride(dt) {
@@ -59,7 +60,7 @@ export function createParachute(ctx, { player, ground, colliders = [], onLand = 
     const why = S.phase === 'glide' && p.y - gy < 45 ? noLand(p.x, p.z) : null;
     if (why) { S.vy = Math.max(S.vy, 0); if ((S.nlT = (S.nlT || 0) + dt) > 0.4) { ui.toast(why + ' – bitte weglenken', 2400); S.nlT = -3; } }
     const q = { x: p.x + S.vx * dt, z: p.z + S.vz * dt };
-    resolve(q, 0.5, colliders.filter((c) => (c.h ?? 1e9) > p.y - 1)); // Gebäude, die höher sind als man selbst, halten auf
+    resolve(q, 0.5, colliders.filter((c) => (c.h ?? 1e9) > p.y + 0.3)); // Gebäude, die höher sind als man selbst, halten auf
     p.x = q.x; p.z = q.z; p.y += S.vy * dt;
     const g2 = ground(p.x, p.z);
     if (p.y <= g2) { p.y = g2; land(); return; }
