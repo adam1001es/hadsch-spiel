@@ -153,7 +153,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   // Läden zum Betreten (src/life/shops.js): jede Ladenfront bekommt eine Art, ein passendes Schild, Tür, Schaufenster und Markise
   const SHOP_KINDS = ['kleidung', 'autos', 'reise', 'doener', 'parfum', 'datteln', 'buecher'];
   const shopList = shopFronts.map(([x, z, ry], i) => ({ x, z, ry, type: SHOP_KINDS[(i + (medina ? 3 : 0)) % SHOP_KINDS.length] }));
-  for (const f of shopList) sign(world, f.x, f.z, f.ry, SHOPS.types[f.type].sign, { w: 5.2, h: 1.3, y: 6.6, wall: true });
+  for (const f of shopList) sign(world, f.x + Math.sin(f.ry) * 0.18, f.z + Math.cos(f.ry) * 0.18, f.ry, SHOPS.types[f.type].sign, { w: 5.2, h: 1.3, y: 6.9, wall: true }); // vor dem Bogenfeld (sonst flackert es)
   // Turm mit Aussichtsplattform (höchster am Boulevard): ohne Spitze, damit man oben stehen kann
   const deckTower = towers.footprints.filter((f) => Math.abs(f.x + f.w / 2 - (bx - BW)) < 1.5 && f.h > 40).sort((a, b) => b.h - a.h)[0];
   if (deckTower) deckTower.deck = true;
@@ -465,7 +465,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
       for (const m of glow) m.emissiveIntensity = sky.art * 0.55;
       agents.update(dt, viewLine(ctx));
       traffic.update(dt);
-      abraj?.update(night);
+      abraj?.update(night); towers.update();
       life.update(dt);
       interact.update(dt); // Randleuchten + Aktionsknopf in der Nähe
       borrow.update(dt);

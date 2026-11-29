@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeVehicle, specOf, CAR_KINDS } from '../life/vehicles.js';
+import { buildArcades } from './arcade.js';
 
 // Bausteine für die Städte Mekka und Medina im Lebensspiel (leicht für alte Handys):
 // - Hochhäuser/Hotels: ein InstancedMesh je Fassadenstil; die Fenster kommen aus einer kleinen Kachel-Textur, deren Größe
@@ -141,6 +142,9 @@ Object.assign(FACADES, {
 });
 const MECCA_STYLES = ['mecca', 'glass', 'rose', 'ochre', 'iznik', 'modern', 'terra'], MEDINA_STYLES = ['medina', 'medina2', 'medina3', 'iznik', 'modern'];
 // Läden im Erdgeschoss: drei Varianten (Spitzbogen, Rundbogen dunkel, Rechteck mit Markise)
+// Kern des Sockels hinter den 3D-Arkaden: ruhige Steinfläche (Schaufenster kommen als eigene Flächen davor)
+FACADES.podiumCore = { bay: [6, 8], tex: () => canvasTex(128, 128, (g, w, h) => stoneBlocks(g, w, h, '#d9c6a2', 'rgba(130,100,60,.16)')) };
+FACADES.medinaCore = { bay: [6, 8], tex: () => canvasTex(128, 128, (g, w, h) => stoneBlocks(g, w, h, '#eee8dc', 'rgba(140,125,100,.14)')) };
 FACADES.podium2 = { bay: [5, 8], tex: () => canvasTex(256, 400, (g, w, h) => shopFront(g, w, h, '#cfa982', '#a8805a', false), { repeat: false }) };
 FACADES.podium3 = { bay: [7, 8], tex: () => canvasTex(256, 290, (g, w, h) => shopFront(g, w, h, '#e7dccb', '#7a5a3a', true), { repeat: false }) };
 
@@ -194,6 +198,7 @@ export function createTowers(world, { podiumStyle = 'podium' } = {}) {
   };
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
   const foot = []; // Grundrisse für die Karte
+  const arcadeFronts = []; let arcadeH = 8, arcadeMedina = false, arcades = null;
   // Schmuck für attraktivere Türme: Zierbänder/Eckpfeiler (Kasten), Spitzen (Zylinder), Glaspyramiden, Lichtkränze (leuchten nachts)
   const X = { band: [], spire: [], pyr: [], ring: [] };
   let cur = null, topPart = false; // aktueller Grundriss; Teile der Spitze (entfallen bei Türmen mit Aussichtsplattform)
@@ -223,7 +228,11 @@ export function createTowers(world, { podiumStyle = 'podium' } = {}) {
     add(x, z, w, d, h, { style = 'mecca', podium = 8, ry = 0, tint = 1, crown = true } = {}) {
       cur = { x, z, w, d, ry, h }; foot.push(cur);
       const hv0 = Math.abs(Math.sin(x * 4.1 + z * 9.7)) % 1; // fester Zufall je Ort
-      if (podium) push(podiumStyle === 'podium' ? ['podium', 'podium2', 'podium3'][Math.floor(hv0 * 3)] : podiumStyle, x, 0, z, w, podium, d, ry, 1);
+      if (podium && w > 14 && d > 14 && (podiumStyle === 'podium' || podiumStyle === 'medinaPodium')) { // echte 3D-Arkade mit Schaufenstern (arcade.js)
+        const core = podiumStyle === 'podium' ? 'podiumCore' : 'medinaCore';
+        push(core, x, 0, z, w - 5, podium, d - 5, ry, 1); push(core, x, podium - 0.45, z, w - 0.6, 0.45, d - 0.6, ry, 1);
+        arcadeFronts.push({ x, z, w, d, ry }); arcadeH = podium; arcadeMedina = podiumStyle !== 'podium';
+      } else if (podium) push(podiumStyle === 'podium' ? ['podium', 'podium2', 'podium3'][Math.floor(hv0 * 3)] : podiumStyle, x, 0, z, w, podium, d, ry, 1);
       // Abwechslung: Fassade je Gebäude aus der Stilfamilie wählen
       if (style === 'medina') style = MEDINA_STYLES[Math.floor(hv0 * 7.3) % MEDINA_STYLES.length];
       else if (style === 'mecca' || style === 'glass') style = MECCA_STYLES[Math.floor(hv0 * 11.7) % MECCA_STYLES.length];
@@ -234,7 +243,7 @@ export function createTowers(world, { podiumStyle = 'podium' } = {}) {
       if (h > 100 && hv > 0.35) { // Rücksprung: oberer Teil schmaler (wie bei echten Hochhäusern)
         const hs = base + (h - base) * (0.5 + hv * 0.25), k = 0.62 + hv * 0.15;
         push(style, x, base, z, bw, hs - base, bd, ry, tint);
-        push(style, x, hs, z, bw * k, h - hs, bd * k, ry, tint);
+        { const fam = MEDINA_STYLES.includes(style) ? MEDINA_STYLES : MECCA_STYLES, i0 = fam.indexOf(style); push(i0 >= 0 && hv > 0.5 ? fam[(i0 + 1 + Math.floor(hv * 5)) % fam.length] : style, x, hs, z, bw * k, h - hs, bd * k, ry, tint); } // oberer Teil manchmal in anderem Stil
         deco('band', x, hs, z, bw + 0.6, 1.4, bd + 0.6, ry); decorate(x, z, bw, bd, base, hs, ry, hv, glassy); decorate(x, z, bw * k, bd * k, hs, h, ry, hv, glassy);
         cur.roof = { w: bw * k, d: bd * k, y: h, low: { w: bw, d: bd, y: hs } };
         if (crown) { push('crown', x, h, z, bw * k * 0.7, 6, bd * k * 0.7, ry, 1); cur.crown = { w: bw * k * 0.7, d: bd * k * 0.7, top: h + 6 + (h > 60 ? crownExtra(hv, bw * k * 0.7, bd * k * 0.7) : 0) }; if (h > 60) crownOf(x, z, bw * k * 0.7, bd * k * 0.7, h + 6, ry, hv); }
@@ -267,8 +276,10 @@ export function createTowers(world, { podiumStyle = 'podium' } = {}) {
           if (k === 'pyr') im.setColorAt(i, DOME[Math.abs(Math.floor((b.f?.x || 0) * 1.7 + (b.f?.z || 0) * 2.3)) % DOME.length]); }); // Kuppelfarbe je Turm: Türkis, Gold, Creme, Grün
         im.receiveShadow = true; world.add(im); meshes.push(im);
       }
+      if (arcadeFronts.length) { arcades = buildArcades(world, arcadeFronts, { H: arcadeH, medina: arcadeMedina, night: cityNight }); meshes.push(...arcades.meshes); }
       return meshes;
     },
+    update() { arcades?.update(); },
   };
 }
 
@@ -341,14 +352,18 @@ export const inRects = (rects, x, z, m = 0) => rects.some((q) => x >= q.x0 + m &
 export function createTraffic(world, { z0, x0 = -420, x1 = 420, crossX, crossW = 30, mobile = false, taxis = 0.45, people = () => [] }) {
   const W = 20;
   // Fahrbahn, Markierungen, Bordsteine
-  const asphalt = new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: 0.95 });
+  // Markierungen in die Fahrbahn-Textur gemalt (mit Mipmaps): dünne Linien als eigene Flächen flimmerten auf dem Handy
+  const rt = canvasTex(256, 1024, (g, w, h) => {
+    g.fillStyle = '#56575b'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    const zy = (m) => (m / W) * h; // Meter quer zur Straße → Pixel
+    g.fillStyle = '#eeeeea'; for (const m of [5, 15]) g.fillRect(0, zy(m) - 5, w * (3 / 9), 10); // gestrichelt: 3 m von 9 m
+    g.fillStyle = '#e9c046'; for (const m of [9.85, 10.15]) g.fillRect(0, zy(m) - 4, w, 8);
+  });
+  rt.repeat.set((x1 - x0) / 9, 1); rt.anisotropy = 8;
+  const asphalt = new THREE.MeshStandardMaterial({ map: rt, roughness: 0.95 });
   const road = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, W).rotateX(-Math.PI / 2), asphalt); road.position.set((x0 + x1) / 2, 0.04, z0 + W / 2); road.receiveShadow = true; world.add(road);
-  const white = new THREE.MeshBasicMaterial({ color: 0xeeeeea }), yellow = new THREE.MeshBasicMaterial({ color: 0xe9c046 });
-  const dash = new THREE.PlaneGeometry(3, 0.18).rotateX(-Math.PI / 2), nd = Math.floor((x1 - x0) / 9);
-  for (const [lz, mat, cont] of [[z0 + 5, white, false], [z0 + 15, white, false], [z0 + 9.85, yellow, true], [z0 + 10.15, yellow, true]]) {
-    if (cont) { const l = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 0.15).rotateX(-Math.PI / 2), mat); l.position.set((x0 + x1) / 2, 0.05, lz); world.add(l); continue; }
-    const im = new THREE.InstancedMesh(dash, mat, nd); for (let i = 0; i < nd; i++) { dm.position.set(x0 + i * 9 + 1.5, 0.05, lz); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); } world.add(im);
-  }
+  const white = new THREE.MeshBasicMaterial({ color: 0xeeeeea, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const zebra = new THREE.InstancedMesh(new THREE.PlaneGeometry(crossW - 4, 0.6).rotateX(-Math.PI / 2), white, 16);
   for (let i = 0; i < 16; i++) { dm.position.set(crossX, 0.055, z0 + 0.8 + i * 1.2); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); zebra.setMatrixAt(i, dm.matrix); } world.add(zebra);
   const curb = new THREE.MeshStandardMaterial({ color: 0xd7d2c6, roughness: 0.8 });

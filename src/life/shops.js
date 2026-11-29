@@ -183,11 +183,8 @@ export function createShops(ctx, { world, player, interact, fronts, onTestDrive,
   fronts.forEach((f, i) => {
     const R = room(i, f.type);
     const nx = Math.sin(f.ry), nz = Math.cos(f.ry); // Blickrichtung aus dem Laden heraus
-    const door = new THREE.Group(); door.position.set(f.x + nx * 0.06, 0, f.z + nz * 0.06); door.rotation.y = f.ry; world.add(door);
+    const door = new THREE.Group(); door.position.set(f.x - nx * 2.3, 0, f.z - nz * 2.3); door.rotation.y = f.ry; world.add(door); // in der Ladenwand hinter der Arkade
     box(door, 2.4, 2.8, 0.08, doorMat, 0, 1.4, 0); box(door, 2.7, 0.18, 0.2, M.gold, 0, 2.9, 0.05);
-    // Schaufenster links und rechts, Markise
-    for (const sx of [-3.2, 3.2]) box(door, 3, 2.2, 0.06, doorMat, sx, 1.5, 0);
-    const aw = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.08, 1.6), std(T.types[f.type].awning, 0.9)); aw.position.set(0, 3.35, 0.8); aw.rotation.x = 0.22; aw.castShadow = true; door.add(aw);
     const out = { x: f.x + nx * 1.8, z: f.z + nz * 1.8, h: f.ry };
     R.door = out;
     interact.add({ obj: door, color: 'gold', radius: 7, near: 2.4, x: out.x, z: out.z, key: 'shopdoor-' + i, label: '🛍️ ' + T.enter(T.types[f.type].name), when: () => !inRoom && !roof, run: () => enter(R) });
