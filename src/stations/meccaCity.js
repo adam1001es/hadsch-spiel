@@ -24,6 +24,7 @@ import { createBorrow } from '../life/borrow.js';
 import { offroadRamps, buildOffroad } from '../life/offroad.js';
 import { createShops } from '../life/shops.js';
 import { createJobs } from '../life/jobs.js';
+import { buildStreetscape } from '../world/streetscape.js';
 import { wallet } from '../life/wallet.js';
 import { SHOPS, PRICES, JOBS } from '../content/life.js';
 import { BORROW } from '../content/life.js';
@@ -45,6 +46,7 @@ const LAYOUT = {
     hotelH: [90, 170], style: 'mecca', alt: 'glass',
     dates: [-66, 330], zamzam: [20, 232], pigeons: [-100, 234], balloon: [-100, 565], bus: [0, 495], bauhof: [22, 494], haramInfo: [-20, 212],
     gate: [-35, 209], mats: [10, 236], bounds: { x0: -420, x1: 1250, z0: -240, z1: 680 },
+    fountain: [-18, 541], bazaar: { x: -20, z: 590, n: 7, dir: -1 }, cafe: [[18, 522], [25, 527], [18, 532], [25, 537], [32, 522], [32, 532]],
     mosques: [{ x: -128, z: 578, ry: Math.PI / 2, spot: [-114, 578] }, { x: 85, z: 448, ry: 0, spot: [85, 460], court: { x0: 74, x1: 96, z0: 456, z1: 466 } }],
   },
   medina: {
@@ -52,6 +54,7 @@ const LAYOUT = {
     hotelH: [45, 90], style: 'medina', alt: 'medina',
     dates: [-11, 300], zamzam: [40, 160], pigeons: [-70, 160], balloon: [-70, 525], bus: [40, 455], bauhof: [62, 454], haramInfo: [24, 118],
     gate: [40, 115], mats: [-30, 128], bounds: { x0: -320, x1: 1250, z0: -260, z1: 600 },
+    fountain: [8, 510], bazaar: { x: 0, z: 551, n: 7, dir: -1 }, cafe: [[64, 486], [71, 491], [64, 496], [71, 501], [78, 486], [78, 496]],
     mosques: [{ x: 100, z: 530, ry: -Math.PI / 2, spot: [86, 530] }, { x: 100, z: 408, ry: 0, spot: [100, 420], court: { x0: 89, x1: 111, z0: 416, z1: 426 } }],
   },
 };
@@ -81,7 +84,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   const L = LAYOUT[where] || LAYOUT.mecca;
   const { engine, sky, ui } = ctx;
   const world = engine.world, mobile = engine.isMobile;
-  sky.state.shadowSize = 70;
+  sky.state.shadowSize = 70; sky.state.fill = 1.25; // sonnige Stadt: helle Schattenseiten
   ui.el.day.textContent = T.day;
   ui.el.title.textContent = medina ? T.titleMedina : T.title;
   const { bx, plaza: PZ, roadZ: RZ, endZ: EZ } = L;
@@ -95,7 +98,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const h = (x, z) => { const inX = sm(-505, -445, x) * (1 - sm(1225, 1285, x)), w = (1 - sm(14, 70, Math.abs(z - RZ - 10))) * inX; return hBase(x, z) * (1 - w); };
   { const tg = new THREE.Group(); tg.position.y = -0.08; world.add(tg); buildTerrain(tg, h, 3400); }
-  const floorMat = (w, d, col = 0xf2eee6) => new THREE.MeshStandardMaterial({ ...pbr('marble_floor', [w / 1.5, d / 1.5]), color: col, roughness: 0.7 });
+  const floorMat = (w, d, col = 0xf2eee6) => new THREE.MeshStandardMaterial({ ...pbr('marble_floor', [w / 1.5, d / 1.5]), color: new THREE.Color(col).multiply(new THREE.Color(1.3, 1.2, 1.04)), roughness: 0.85 }); // warmer, heller Stein
   const pave = (x0, x1, z0, z1, col, y = 0.03) => { const w = x1 - x0, d = z1 - z0, f = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), floorMat(w, d, col)); f.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); f.receiveShadow = true; world.add(f); };
 
   // ---------- Wahrzeichen ----------
@@ -174,10 +177,13 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   const glowLamps = [];
   const ll = [];
   for (let z = PZ.z1 + 6; z < EZ; z += 18) { if (Math.abs(z - RZ - 10) < 14) continue; ll.push([bx - BW + 1.2, 0, z, Math.PI / 2], [bx + BW - 1.2, 0, z + 9, -Math.PI / 2]); }
-  for (let x = PZ.x0 + 15; x < PZ.x1 - 10; x += 30) ll.push([x, 0, PZ.z1 - 4, Math.PI]);
+  for (let x = PZ.x0 + 15; x < PZ.x1 - 10; x += 30) if (Math.abs(x - bx) > 11) ll.push([x, 0, PZ.z1 - 4, Math.PI]); // Blickachse auf die Moschee frei
   lamps(world, ll, glowLamps);
+  // Palmenallee, Brunnen, Bodenornamente, Laternengirlanden, Sonnensegel, Basar, Teegarten, Lampenschein (src/world/streetscape.js)
+  const street = buildStreetscape(world, { bx, BW, z0: PZ.z1, RZ, EZ, square, medina, mobile, lamps: ll, towers, fountain: L.fountain, bazaar: L.bazaar, cafe: L.cafe,
+    avoid: [[...L.dates, 3], [...L.zamzam, 3], ...shopFronts.map(([x, z]) => [x, z, 1.6])] });
   const sq = square;
-  palms(world, [[sq.x0 + 12, 0, sq.z0 + 18, 1, 0.8], [sq.x1 - 12, 0, sq.z0 + 18, 2, 0.8], [sq.x0 + 12, 0, EZ - 8, 3, 0.75], [sq.x1 - 12, 0, EZ - 8, 1, 0.8], ...(medina ? [[bx - 9, 0, PZ.z1 + 40, 2, 0.75], [bx + 9, 0, PZ.z1 + 90, 3, 0.75], [bx - 9, 0, PZ.z1 + 140, 1, 0.75], [bx + 9, 0, PZ.z1 + 190, 2, 0.75]] : [])]);
+  palms(world, [[sq.x0 + 12, 0, sq.z0 + 18, 1, 0.8], [sq.x1 - 12, 0, sq.z0 + 18, 2, 0.8], [sq.x0 + 12, 0, EZ - 8, 3, 0.75], [sq.x1 - 12, 0, EZ - 8, 1, 0.8]]);
   benches(world, [[sq.x0 + 20, sq.z0 + 30, 0], [sq.x0 + 26, sq.z0 + 30, 0], [sq.x1 - 20, sq.z0 + 40, Math.PI], [bx - BW + 1.5, PZ.z1 + 60, Math.PI / 2], [bx - BW + 1.5, PZ.z1 + 120, Math.PI / 2], [bx + BW - 1.5, PZ.z1 + 150, -Math.PI / 2]]);
   sign(world, bx + BW - 2, PZ.z1 + 4, -Math.PI / 2, C.street(medina), { w: 3.6, h: 1.1, y: 2.8 });
 
@@ -247,7 +253,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   // ---------- Menschen ----------
   const N = mobile ? 90 : 150, crowd = createCrowd(world, N, { ihram: false, men: 0.55 });
   const zones = [PZ, { ...blvd, z1: RZ - 1 }, square];
-  const inZone = (q, m = 3) => ({ x: rr(q.x0 + m, q.x1 - m), z: rr(q.z0 + m, q.z1 - m) });
+  const inZone = (q, m = 3) => ({ x: rr(q.x0 + (q === zones[1] ? 7.5 : m), q.x1 - (q === zones[1] ? 7.5 : m)), z: rr(q.z0 + m, q.z1 - m) }); // Boulevard: zwischen den Beeten gehen
   const zoneOf = (p) => (p.z < PZ.z1 - 1 ? 0 : p.z < RZ ? 1 : 2);
   const via = (a, b) => { // Übergänge: Platz ↔ Boulevard über die Einmündung, Boulevard ↔ Südplatz über den Zebrastreifen
     const za = zoneOf(a), zb = zoneOf(b), out = [];
@@ -265,7 +271,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
       pts.push(...via(prev, nx), nx); prev = nx;
     }
     return pts;
-  }, { speed: 1.1, clear: clearView });
+  }, { speed: 1.1, clear: (v, x, z) => street.clear(...clearView(v, x, z)) });
 
   // ---------- Spielfigur ----------
   // Wildnis: Schanzen und Ring-Parkours in den Bergen westlich/nördlich der Stadt (src/life/offroad.js)
@@ -279,7 +285,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
     ...(medina ? [{ type: 'box', x: 0, z: 0, hw: 150, hd: 110, h: 40 }] : [{ type: 'box', x: 115, z: -7, hw: 225, hd: 207, h: 110 }]),
     { type: 'box', x: L.dates[0], z: L.dates[1], hw: 0.9, hd: 2 }, { type: 'box', x: L.zamzam[0], z: L.zamzam[1], hw: 2, hd: 0.9 },
     { type: 'circle', x: BXb + 0.3, z: BZb - 0.9, r: 1.2 }, coach.collider,
-    ...umbrellaPoles.map(([x, z]) => ({ type: 'circle', x, z, r: 0.5 })), ...mosqueCols,
+    ...umbrellaPoles.map(([x, z]) => ({ type: 'circle', x, z, r: 0.5, h: 14 })), ...mosqueCols, ...street.colliders,
     ...(medina ? [-150, 0, 150].map((x) => ({ type: 'circle', x, z: 110, r: 5 })) : []), // Minarette an der Südseite der Nabawi
   ];
   // Dächer (Helikopter landet dort, Figur kann oben herumlaufen): Höhe des Daches unter (x, z), wenn man darüber ist (y)
@@ -408,7 +414,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   { const jx = ST[0] + 14, jz = ST[1] - 3.5; const sg = sign(world, jx, jz, 0, JOBS.board, { w: 2.8, h: 0.9, y: 2.6 });
     interact.add({ obj: sg, color: 'green', radius: 7, near: 2.4, x: jx, z: jz + 1.6, key: 'jobboard', label: JOBS.boardDo, run: () => jobs.openBoard() }); }
   wallet.show(true);
-  ctx.debugLife = { borrow, traffic, shops, jobs, towers, roofAt, get onRoof() { return onRoof; } }; // für automatische Tests
+  ctx.debugLife = { borrow, traffic, shops, jobs, towers, roofAt, street, spots: SPOTS, jobPlaces, destinations, stands, cross: [bx, RZ + 22], get onRoof() { return onRoof; } }; // für automatische Tests
   // ---------- Autobahn nach Medina bzw. Mekka: die Querstraße führt nach Osten aus der Stadt (vereinfachte Lage) ----------
   const HW0 = 420, HW1 = 1200, HWZ = RZ + 10;
   { const asph = new THREE.Mesh(new THREE.PlaneGeometry(HW1 - HW0, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: 0.95 }));
@@ -465,7 +471,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
       for (const m of glow) m.emissiveIntensity = sky.art * 0.55;
       agents.update(dt, viewLine(ctx));
       traffic.update(dt);
-      abraj?.update(night); towers.update();
+      abraj?.update(night); towers.update(); street.update(dt, night, engine.camera);
       life.update(dt);
       interact.update(dt); // Randleuchten + Aktionsknopf in der Nähe
       borrow.update(dt);

@@ -97,7 +97,7 @@ export function createSky(engine) {
     const dayK = smooth(-0.08, 0.25, e);
     const art = state.indoor ? 1 : state.artificial * (1 - smooth(-0.04, 0.18, e));
     state.art = art;
-    renderer.toneMappingExposure = 0.3 + dayK * 0.3 + art * 0.37; // Flutlicht-Nacht: hell, aber nicht überbelichtet
+    renderer.toneMappingExposure = (0.3 + dayK * 0.3 + art * 0.37) * (1 + Math.max(0, state.fill - 0.6) * 0.32 * dayK); // Flutlicht-Nacht: hell, aber nicht überbelichtet
     stars.material.opacity = 1 - smooth(-0.25, -0.02, e);
     const photo = dome.material.uniforms.tNight.value && dome.material.uniforms.tDay.value && dome.material.uniforms.tDusk.value;
     sky.visible = !state.indoor && !photo;

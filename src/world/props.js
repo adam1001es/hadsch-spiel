@@ -136,7 +136,7 @@ function neemGeometry() {
 export function trees(world, list) {
   const { trunk, crown } = neemGeometry();
   instanced(world, trunk, new THREE.MeshStandardMaterial({ map: texture('neem_bark.jpg', { repeat: [1, 2] }), color: 0x9a8a78, roughness: 1 }), list);
-  instanced(world, crown, new THREE.MeshStandardMaterial({ map: texture('neem_leaves.png'), alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 }), list);
+  instanced(world, crown, new THREE.MeshStandardMaterial({ map: texture('neem_leaves.png'), alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, color: new THREE.Color(1.9, 1.85, 1.35) }), list);
 }
 
 // Straßenlaternen: 3D-Modell „Street Light“ (Algirdas Lalys, CC BY 4.0), 9,3 m, Arm nach +z (ry dreht ihn), 674 Dreiecke.

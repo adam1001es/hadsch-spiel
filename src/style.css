@@ -378,7 +378,7 @@ body:has(#start:not([hidden])) #panel, body:has(#start:not([hidden])) #goal { di
 /* Karte (Lebensspiel): runder Kreis oben rechts unter dem Menüknopf, große Karte als Fenster */
 #minimap { position: fixed; z-index: 8; top: calc(env(safe-area-inset-top, 0px) + 66px); right: var(--sr); width: 96px; height: 96px; padding: 0; border-radius: 50%; border: 2.5px solid #e6c46e; background: #e8dbbd; box-shadow: 0 3px 14px rgba(0,0,0,.35); overflow: visible; }
 #minimap canvas { width: 100%; height: 100%; border-radius: 50%; display: block; }
-#minimap .mm-time { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); white-space: nowrap; font: 600 11px Figtree, system-ui, sans-serif; color: #f5efe0; background: rgba(20,37,31,.88); border: 1px solid #e6c46e; border-radius: 999px; padding: 2px 8px; }
+#minimap .mm-time { position: absolute; right: -2px; bottom: -9px; white-space: nowrap; font: 600 11px Figtree, system-ui, sans-serif; color: #f5efe0; background: rgba(20,37,31,.88); border: 1px solid #e6c46e; border-radius: 999px; padding: 2px 8px; }
 #minimap[hidden] { display: none; }
 @media (max-width: 700px) {
   #minimap { width: 82px; height: 82px; }

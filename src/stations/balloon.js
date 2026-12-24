@@ -6,6 +6,7 @@ import { peopleModels } from '../world/crowd.js';
 import { createLife } from '../world/life.js';
 import { buildHejaz, H, MED } from '../world/hejaz.js';
 import * as sfx from '../core/sfx.js';
+import { houseMat } from '../world/cityscape.js';
 import { skinBalloon } from '../world/balloonSkin.js';
 
 // Unterhaltung nach dem Hadsch: Heißluftballon über Mekka oder Medina.
@@ -19,7 +20,7 @@ const dm = new THREE.Object3D();
 export function city(world, { h, rIn, rOut, n, avoid = () => false, seed = 1 }) {
   let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const mat = houseMat();
   const im = new THREE.InstancedMesh(geo, mat, n), col = new THREE.Color();
   const cols = [0xf2ede3, 0xe8dfcf, 0xdcd2bf, 0xf6f3ee, 0xcfc4b0, 0xe2d7c3];
   let k = 0;

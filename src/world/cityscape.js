@@ -145,6 +145,9 @@ const MECCA_STYLES = ['mecca', 'glass', 'rose', 'ochre', 'iznik', 'modern', 'ter
 // Kern des Sockels hinter den 3D-Arkaden: ruhige Steinfläche (Schaufenster kommen als eigene Flächen davor)
 FACADES.podiumCore = { bay: [6, 8], tex: () => canvasTex(128, 128, (g, w, h) => stoneBlocks(g, w, h, '#d9c6a2', 'rgba(130,100,60,.16)')) };
 FACADES.medinaCore = { bay: [6, 8], tex: () => canvasTex(128, 128, (g, w, h) => stoneBlocks(g, w, h, '#eee8dc', 'rgba(140,125,100,.14)')) };
+// Wohnhäuser auf den Hügeln: verputzte Wand mit kleinen Fenstern (nachts einige hell)
+FACADES.houses = { bay: [3.4, 3.2], tex: () => canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#efe3cc'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(120,90,50,.18)'; g.fillRect(0, h - 5, w, 5); g.fillStyle = '#d8c49e'; g.fillRect(36, 34, 56, 62); glassGrad(g, 42, 40, 44, 50, '#53636c', '#222c33'); g.fillStyle = '#c9b48c'; g.fillRect(32, 94, 64, 6); }) };
+export const houseMat = () => facadeMat('houses', { roof: 0xcfbf9f });
 FACADES.podium2 = { bay: [5, 8], tex: () => canvasTex(256, 400, (g, w, h) => shopFront(g, w, h, '#cfa982', '#a8805a', false), { repeat: false }) };
 FACADES.podium3 = { bay: [7, 8], tex: () => canvasTex(256, 290, (g, w, h) => shopFront(g, w, h, '#e7dccb', '#7a5a3a', true), { repeat: false }) };
 
@@ -327,10 +330,15 @@ export function abrajAlBait(world, towers, { x, z, w = 210, d = 150, sky }) {
 
 // ---------- Schirme (Masjid an-Nabawi): Mast + quadratische, nach oben geöffnete Membran ----------
 export function umbrellas(world, list, { span = 12, height = 14 } = {}) {
-  const memb = new THREE.ConeGeometry(span, 4, 4, 1, true); memb.rotateX(Math.PI); memb.rotateY(Math.PI / 4); memb.translate(0, height, 0);
+  // Quadratische Membran: in der Mitte tief am Mast, zu den Rändern flach auslaufend, Kanten leicht geschwungen
+  const S2 = span * 0.72, memb = new THREE.PlaneGeometry(S2 * 2, S2 * 2, 14, 14).rotateX(-Math.PI / 2), mp = memb.attributes.position;
+  for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) / S2, z = mp.getZ(i) / S2, r = Math.max(Math.abs(x), Math.abs(z)), e = Math.min(Math.abs(x), Math.abs(z)); mp.setY(i, height + 0.6 - 4.2 * Math.pow(Math.max(0, 1 - r), 1.7) - 0.55 * r * r * (1 - e * e)); }
+  memb.computeVertexNormals();
+  const mt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#fdfaf2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3f6fae'; g.lineWidth = 7; g.strokeRect(9, 9, w - 18, h - 18); g.strokeStyle = '#d0a94e'; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40); g.strokeStyle = 'rgba(120,110,90,.35)'; g.lineWidth = 2; for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h], [w / 2, 0], [w / 2, h], [0, h / 2], [w, h / 2]]) { g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(x, y); g.stroke(); } star8(g, 128, 128, 20, '#3f6fae'); star8(g, 128, 128, 11, '#d0a94e'); });
   const pole = new THREE.CylinderGeometry(0.35, 0.45, height, 10); pole.translate(0, height / 2, 0);
   const mk = (geo, mat) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([x, z], i) => { dm.position.set(x, 0, z); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); }); world.add(im); return im; };
-  const m = mk(memb, new THREE.MeshStandardMaterial({ color: 0xfbf9f3, roughness: 0.8, side: THREE.DoubleSide, emissive: 0xfff6e6, emissiveIntensity: 0.42 })); // helle Membran, auch von unten (Licht scheint durch) m.receiveShadow = true; m.castShadow = true;
+  const m = mk(memb, new THREE.MeshStandardMaterial({ map: mt, roughness: 0.8, side: THREE.DoubleSide, emissive: 0xfff6e6, emissiveMap: mt, emissiveIntensity: 0.3 })); // helle Membran, auch von unten (Licht scheint durch)
+  m.receiveShadow = true; m.castShadow = true;
   mk(pole, new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 0.5, metalness: 0.2 }));
 }
 
