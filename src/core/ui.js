@@ -1,5 +1,6 @@
-import { TEXT, TALBIYAH, RABBANA, SAFA_AYAH, ARAFAT_DHIKR, ENDING } from '../content/hajj.js';
-import { speak, hasAudio, playAudio, settings } from './i18n.js';
+import { TEXT, TALBIYAH, RABBANA, SAFA_AYAH, ARAFAT_DHIKR, ENDING, GLOSSARY, LEARN_PLUS } from '../content/hajj.js';
+import { speak, hasAudio, playAudio, settings, lang, t as tr } from './i18n.js';
+import { routeMap } from './route.js';
 
 // Symbole für kleine runde Knöpfe (z. B. beim Fahren): klar, ohne Text
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -18,6 +19,29 @@ const $ = (id) => document.getElementById(id);
 // Einmalige Zeigehinweise (erster Aktionsknopf, erster Halte-Knopf) – im Browser gemerkt
 const seen = (() => { try { return JSON.parse(localStorage.getItem('hp-coach') || '{}'); } catch { return {}; } })();
 const markSeen = (k) => { seen[k] = 1; try { localStorage.setItem('hp-coach', JSON.stringify(seen)); } catch { /* egal */ } };
+
+// Begriffe antippen: das erste Vorkommen jedes Fachworts wird zum Knopf; Antippen zeigt eine kurze Erklärung (nur Deutsch)
+const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const GL_RE = new RegExp('(?<![\\p{L}\\-])(' + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(esc).join('|') + ")(?![\\p{L}\\-'])", 'u');
+let glPop = null;
+function glossify(root) {
+  if (lang().code !== 'de') return;
+  const seenW = new Set(), nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode; if (!n.parentElement.closest('button,h2,.ar,.k,svg,.rt-days')) nodes.push(n); }
+  for (let n of nodes) for (let guard = 0; guard < 8; guard++) {
+    const m = n.nodeValue.match(GL_RE); if (!m) break;
+    const rest = n.splitText(m.index), after = rest.splitText(m[1].length);
+    if (!seenW.has(m[1])) { seenW.add(m[1]); const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.dataset.g = m[1]; b.textContent = m[1]; rest.replaceWith(b); }
+    n = after;
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.gl');
+  if (!b) { if (glPop && !glPop.hidden) glPop.hidden = true; return; }
+  e.stopPropagation(); e.preventDefault();
+  if (!glPop) { glPop = document.createElement('div'); glPop.id = 'glPop'; glPop.setAttribute('role', 'status'); document.body.appendChild(glPop); }
+  glPop.innerHTML = ''; const h = document.createElement('b'); h.textContent = b.dataset.g; glPop.append(h, ' – ' + GLOSSARY[b.dataset.g]); glPop.hidden = false;
+}, true);
 
 // Alles, was der Spieler als Text/Knopf sieht.
 export function createUI() {
@@ -100,6 +124,7 @@ export function createUI() {
           b.onclick = (e) => { e.stopPropagation(); playAudio(a.dataset.audio); }; a.prepend(b);
           if (settings.recite) playAudio(a.dataset.audio, null, { auto: true });
         }));
+        glossify(el.info);
       }
       layout();
     },
@@ -268,13 +293,19 @@ export function createUI() {
     // Lernkarte vor der Station: Worum geht es? Warum? Aufgaben, Wusstest du?
     learnIntro(L, idx, total, st) {
       return new Promise((resolve) => {
+        // Hintergrund mit Quelle: in anderen Sprachen nur, wenn eine Übersetzung da ist
+        const X = LEARN_PLUS[idx], bg = X && (lang().code === 'de' || tr(X.bg) !== X.bg) ? X.bg : '';
+        const what = bg && X.merge ? `<p>${L.what}</p><p>${L.why}</p>` : `<p>${L.what}</p>`;
+        const why = bg ? `${X.merge ? '' : `<p>${L.why}</p>`}<p>${bg}</p>${X.src ? `<p class="src">${X.src}</p>` : ''}` : `<p>${L.why}</p>`;
         el.learnCard.innerHTML = `${idx === 0 && L.hello ? `<p class="hello">${L.hello} Schön, dass du dabei bist.</p>` : ''}<div class="k">Station ${idx + 1} von ${total} · ${st.day}</div><h2>${st.title}</h2>
+          ${routeMap(idx)}
           ${L.context ? `<div class="fact" style="margin:0 0 6px"><b>So ordnet sich diese Station ein:</b> ${L.context}</div>` : ''}
-          <h3>Worum geht es?</h3><p>${L.what}</p>
-          <h3>Warum?</h3><p>${L.why}</p>
+          <h3>Worum geht es?</h3>${what}
+          <h3>Warum?</h3>${why}
           <h3>Deine Aufgaben</h3><ol>${L.tasks.map((t) => `<li>${t.t}${t.s ? ' <span class="s">· Sunnah (freiwillig)</span>' : ''}</li>`).join('')}</ol>
           <div class="fact"><b>Wusstest du?</b> ${L.fact}</div>
           <button class="primary go" type="button">Los geht's</button>`;
+        glossify(el.learnCard);
         el.learn.hidden = false;
         const go = el.learnCard.querySelector('.go');
         go.addEventListener('click', () => { el.learn.hidden = true; resolve(); });
@@ -287,6 +318,7 @@ export function createUI() {
         el.learnCard.innerHTML = `<div class="k">Geschafft · ${st.title} ✓</div><h2>${L.well || 'Gut gemacht!'}</h2><p>Das hast du gelernt:</p>
           <ul>${L.recap.map((r) => `<li>${r}</li>`).join('')}</ul>
           <h3>Quiz</h3><p><b>${L.quiz.q}</b></p><div class="quiz"></div><p class="fb" hidden></p>`;
+        glossify(el.learnCard.querySelector('ul'));
         el.learn.hidden = false;
         el.learnCard.scrollTop = 0;
         const box = el.learnCard.querySelector('.quiz'), fb = el.learnCard.querySelector('.fb');
@@ -310,6 +342,7 @@ export function createUI() {
     chooser(stations, current, done) {
       return new Promise((resolve) => {
         el.learnCard.innerHTML = `<div class="k">Station wählen</div><h2>Deine Pilgerfahrt</h2>
+          ${current < 12 ? routeMap(Math.max(0, current)) : routeMap(12)}
           <p class="small">Empfohlen ist die Reihenfolge – jede Station baut auf der vorherigen auf. Du kannst aber gezielt eine Station üben.</p>
           <div class="st-list">${stations.map((s, i) => `<button type="button" data-i="${i}" class="${i === current ? 'now' : ''} ${done.includes(i) ? 'done' : ''}"><b>${i + 1}.</b> ${s.title}<span class="d">${s.day}</span></button>`).join('')}</div>
           <button class="go" type="button">Zurück zur Station</button>`;

@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "Bacanje: na desnoj strani povuci prema dolje (kao praćku) i pusti. Povlačenje u stranu = nišanjenje.",
 "Schön, dass du dabei bist.": "Lijepo što si s nama.",
 "Danach:": "Zatim:",
-"Absicht für den Hadsch": "Nijet za hadž"
+"Absicht für den Hadsch": "Nijet za hadž",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "Poslanik ﷺ je sam odredio mikate – za različite pravce iz kojih dolaze hadžije. Zul-Hulejfa je mikat za sve koji dolaze iz Medine.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "Ibrahim i njegov sin Ismail (mir s njima) podigli su Kabu. Ne obožava se Kaba, nego samo Allah.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "Hadžera se oslonila na Allaha, a ipak se i sama trudila. Sa'j podsjeća na oboje: oslanjanje na Allaha i vlastiti trud.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "Osmi dan zove se Terwija („snabdijevanje vodom“): nekada su hadžije tog dana uzimale vodu za naredne dane.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "Poslanik ﷺ je rekao: „Hadž je Arefat.“ Na Dan Arefata održao je i Oprosnu hutbu.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "Allah kaže: „Kad krenete sa Arefata, spominjite Allaha kod al-Meš'ar al-Harama.“",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "Bacanje kamenčića je spominjanje Allaha. Podsjeća da je, prema predaji, Ibrahim (mir s njim) ovdje kamenčićima otjerao šejtana. Sam stub je samo znak mjesta.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "Kurban podsjeća na Ibrahima (mir s njim): bio je spreman dati za Allaha ono što mu je najdraže, a Allah je njegovog sina zamijenio kurbanom. Istog dana muslimani širom svijeta slave Kurban-bajram.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "Allah kaže: „… i neka obilaze oko Drevnog hrama.“",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "Kod temettu'a po mišljenju većine učenjaka postoje dva sa'ja: jedan za umru (stanica 3) i jedan za hadž (sada).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "Poslanik ﷺ je rekao: „Dani tešrika su dani jela, pića i spominjanja Allaha.“",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "Poslanik ﷺ je naredio da posljednje prije odlaska bude tavaf oko Kabe.",
+"Geschichte bei al-Bukhārī": "Kazivanje kod Buharije",
+"Überlieferung von Ibn ʿAbbās": "Predaja Ibn Abbasa",
+"al-Bukhārī und Muslim": "Buharija i Muslim",
+"Mekka": "Meka",
+"Miqat": "Mikat"
 };

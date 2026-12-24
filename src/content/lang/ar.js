@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "الرمي: اسحب إلى الأسفل في الجهة اليمنى (كالمقلاع) ثم اترك. السحب جانبًا = التصويب.",
 "Schön, dass du dabei bist.": "سعداء بوجودك معنا.",
 "Danach:": "بعد ذلك:",
-"Absicht für den Hadsch": "نية الحج"
+"Absicht für den Hadsch": "نية الحج",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "حدّد النبي ﷺ المواقيت بنفسه بحسب الجهات التي يأتي منها الحجاج. وذو الحليفة ميقات القادمين من المدينة.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "رفع إبراهيم وابنه إسماعيل عليهما السلام قواعد الكعبة. والعبادة لله وحده، لا للكعبة.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "توكّلت هاجر على الله وسعت بنفسها أيضًا. والسعي يذكّرنا بالأمرين: التوكل والأخذ بالأسباب.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "يُسمّى اليوم الثامن يوم التروية: كان الحجاج قديمًا يتزوّدون فيه بالماء للأيام التالية.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "قال النبي ﷺ: «الحج عرفة». وفي يوم عرفة ألقى أيضًا خطبة الوداع.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "قال الله تعالى ما معناه: إذا أفضتم من عرفات فاذكروا الله عند المشعر الحرام.",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "رمي الجمار ذكرٌ لله. ويذكّر بما رُوي من أن إبراهيم عليه السلام رمى الشيطان بالحصى هنا. أما العمود نفسه فعلامة على المكان فقط.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "الهدي يذكّر بإبراهيم عليه السلام: كان مستعدًّا أن يقدّم لله أحبّ ما عنده، ففدى الله ابنه بذبح عظيم. وفي اليوم نفسه يحتفل المسلمون في العالم كله بعيد الأضحى.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "أمر الله الحجاج أن يطوفوا بالبيت العتيق.",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "في التمتع سعيان عند أكثر العلماء: سعي للعمرة (المحطة 3) وسعي للحج (الآن).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "قال النبي ﷺ: «أيام التشريق أيام أكل وشرب وذكر لله».",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "أمر النبي ﷺ أن يكون آخر عهد الحاج بالبيت الطواف قبل السفر.",
+"Geschichte bei al-Bukhārī": "القصة في صحيح البخاري",
+"Überlieferung von Ibn ʿAbbās": "رواية ابن عباس",
+"al-Bukhārī und Muslim": "البخاري ومسلم",
+"Mekka": "مكة",
+"Miqat": "الميقات"
 };

@@ -426,7 +426,7 @@ export const MECCA_CITY = {
   driving: 'Busfahrt',
   driveInfo: 'Der Bus fährt über die Autobahn durch die Wüste und die Berge des Hedschas. In echt dauert die Fahrt zwischen Mekka und Medina etwa 4–5 Stunden (ca. 340 km); es gibt auch einen Schnellzug.',
   skip: 'Ankommen',
-  intro: 'Willkommen in den Straßen rund um die Masjid al-Haram! Hier gibt es keine Aufgaben mehr – schau dich einfach um: Dattelmarkt, Zamzam, Tauben und der Heißluftballon warten auf dich.',
+  intro: 'Willkommen in den Straßen rund um die Masjid al-Haram! Schau dich um: Läden, Jobs, Fahrzeuge, Heißluftballon – und unter „🎯 Aktivitäten“ gibt es Spiele, allein oder zusammen mit anderen.',
   balloon: 'Heißluftballon',
   balloonDo: '🎈 Einsteigen und losfliegen',
   pigeons: 'Tauben am Platz',
@@ -441,4 +441,57 @@ export const MECCA_CITY = {
   cert: 'Urkunde ansehen',
   back: 'Zurück in die Straßen',
   more: 'Hier kommt bald noch mehr dazu.',
+};
+
+// ---------------------------------------------------------------------------
+// Mehr Verständnis: Ort jeder Station auf der Reisekarte und Hintergrund mit Quelle (gleiche Reihenfolge wie STATIONS).
+// merge: true → der bisherige Satz unter „Warum?“ war nur ein Hinweis; er wandert zu „Worum geht es?“, der Hintergrund ist die Begründung.
+export const LEARN_PLUS = [
+  { place: 'miqat', day: 0, bg: 'Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.', src: 'al-Bukhārī und Muslim' },
+  { place: 'mekka', day: 0, bg: 'Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.', src: 'Sure 2:127' },
+  { place: 'mekka', day: 0, bg: 'Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa\'i erinnert an beides: Vertrauen und eigenes Bemühen.', src: 'Geschichte bei al-Bukhārī' },
+  { place: 'mina', day: 1, bg: 'Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.', src: '' },
+  { place: 'arafat', day: 2, bg: 'Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.', src: 'at-Tirmidhī; Muslim' },
+  { place: 'muzdalifa', day: 3, bg: 'Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash\'ar al-Haram.“', src: 'Sure 2:198' },
+  { place: 'mina', day: 3, merge: true, bg: 'Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.', src: 'Überlieferung von Ibn ʿAbbās' },
+  { place: 'mina', day: 3, bg: 'Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.', src: 'Sure 37:102–107' },
+  { place: 'mekka', day: 3, bg: 'Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“', src: 'Sure 22:29' },
+  { place: 'mekka', day: 3, bg: 'Beim Tamattu\' gibt es nach Ansicht der meisten Gelehrten zwei Sa\'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).', src: '' },
+  { place: 'mina', day: 4, merge: true, bg: 'Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“', src: 'Muslim' },
+  { place: 'mekka', day: 5, merge: true, bg: 'Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.', src: 'al-Bukhārī und Muslim' },
+];
+export const ROUTE_DAYS = ['Umrah', '8.', '9.', '10.', '11.–12.', 'Abreise'];
+
+// Begriffe zum Antippen in Lernkarten und Infotexten (nur deutsche Oberfläche)
+export const GLOSSARY = {
+  'Ihram': 'Weihezustand der Pilger mit besonderen Regeln. Männer tragen zwei weiße Tücher.',
+  'Miqat': 'Ort, an dem Pilger spätestens in den Ihram eintreten.',
+  'Ghusl': 'Waschung des ganzen Körpers.',
+  'Niyya': 'Die Absicht im Herzen, eine gute Tat für Allah zu tun.',
+  'Talbiyah': 'Der Ruf der Pilger: „Labbaika llāhumma labbaik …“ – „Hier bin ich, o Allah, hier bin ich.“',
+  'Umrah': 'Die kleine Pilgerfahrt: Ihram, Tawaf, Sa\'i und Haare kürzen. Sie ist zu jeder Zeit im Jahr möglich.',
+  'Tamattu\'': 'Art des Hadsch: zuerst die Umrah, dann eine Pause ohne Ihram, dann der Hadsch.',
+  'Tawaf': 'Sieben Runden um die Kaaba, gegen den Uhrzeigersinn.',
+  'Istilam': 'Gruß am Schwarzen Stein: berühren oder aus der Ferne die Hand heben und „Allahu Akbar“ sagen.',
+  'Raml': 'Zügiges Gehen mit kurzen Schritten in den ersten drei Runden (nur Männer).',
+  'Idtiba\'': 'Beim ersten Tawaf lassen Männer die rechte Schulter frei.',
+  'Hijr Ismail': 'Der Bereich hinter der halbrunden Mauer. Er gehört zur Kaaba.',
+  'Maqam Ibrahim': 'Der Stein, auf dem Ibrahim (Friede sei mit ihm) beim Bau der Kaaba stand. Er liegt in einem goldenen Gehäuse.',
+  'Zamzam': 'Wasser der Quelle in Mekka, die für Hadschar und Ismail entsprang.',
+  'Sa\'i': 'Sieben Strecken zwischen den Hügeln Safa und Marwa.',
+  'Rak\'at': 'Einheiten des Gebets: stehen, verbeugen, zweimal niederwerfen.',
+  'Qibla': 'Gebetsrichtung: zur Kaaba in Mekka.',
+  'Dua': 'Bittgebet: mit eigenen Worten mit Allah sprechen.',
+  'Dhikr': 'Gedenken an Allah, zum Beispiel „Subhanallah“ oder „Allahu Akbar“.',
+  'Wuquf': 'Der Aufenthalt in Arafat am 9. Tag – der wichtigste Teil des Hadsch.',
+  'Hady': 'Das Opfertier der Pilger. Das Fleisch geht an Bedürftige.',
+  'Halq': 'Den Kopf rasieren (Männer).',
+  'Taqsir': 'Die Haare kürzen. Frauen kürzen nur eine Fingerspitzenlänge.',
+  'Tahallul': 'Das Verlassen des Ihram: Die Verbote enden in zwei Schritten.',
+  'Dschamarat': 'Die drei Stellen in Mina, auf die Pilger kleine Steine werfen.',
+  'Dschamra': 'Eine der drei Stellen in Mina, auf die Pilger kleine Steine werfen.',
+  'Sunnah': 'Was der Prophet ﷺ getan oder empfohlen hat. Es wird belohnt, ist hier aber freiwillig.',
+  'Rukn': 'Säule: ein Teil, ohne den der Hadsch nicht gültig ist.',
+  'Taschriq': 'Die Tage nach dem Opferfest: 11., 12. und 13. Dhul-Hiddscha.',
+  'Dhul-Hiddscha': 'Der zwölfte Monat im islamischen Kalender – der Monat des Hadsch.',
 };

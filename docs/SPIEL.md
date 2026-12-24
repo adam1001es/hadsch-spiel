@@ -40,6 +40,11 @@ Jede Station folgt demselben Muster, damit Lernende sich immer orientieren könn
 5. **Lernkarte nachher**: „Das hast du gelernt“ (3–4 Kernsätze) + eine Quizfrage.
 6. **Endbildschirm**: Sunnah-Auswertung und Quiz-Ergebnis (richtig beim ersten Versuch).
 Alle Lerntexte stehen in `src/content/hajj.js` unter `TEXT.learn` (gleiche Reihenfolge wie die Stationen).
+7. **Reisekarte** (`src/core/route.js`): auf jeder Lernkarte, in der Stationsauswahl und am Ende. Zeigt Ort, zurückgelegten Weg und Tag.
+8. **Hintergrund mit Quelle** (`LEARN_PLUS`): die Begründung unter „Warum?“ mit Sure bzw. Hadith-Sammlung (übersetzt: en, tr, ar, bs, sq, fa, prs).
+9. **Begriffe antippen** (`GLOSSARY`, nur Deutsch): Fachwörter in Lernkarten und Infotexten sind punktiert unterstrichen; Antippen erklärt sie.
+10. **Fehler üben**: Quizfragen, die beim ersten Versuch falsch waren, kann man auf dem Endbildschirm wiederholen.
+Beim Beten liegt ein Gebetsteppich, beim Schlafen in Mina eine Matte unter der Figur (`layRug` in `kit.js`).
 
 ## 3b. Profil (persönlich)
 - Auf dem Startbildschirm: Vorname (optional), „Junge / Mann“ oder „Mädchen / Frau“ (Pflicht), Alter. Nur lokal im Browser gespeichert (`hp-profile`), nichts wird verschickt.

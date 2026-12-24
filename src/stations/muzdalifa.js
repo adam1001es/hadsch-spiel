@@ -160,12 +160,13 @@ export function create(ctx, st) {
     await goTo(ctx, flow, marker, T.matGoal, free.x, free.z);
     marker.hide();
     const from = sky.hour;
-    await flow.run(holdAction(ctx, player, { label: T.sleep, steps: [{ pose: 'sleep', sec: 5 }], onTick: (k) => sky.setHour(from + (29 - from) * k) }));
+    player.pos.x = free.x - 0.75; player.pos.z = free.z; player.heading = -Math.PI / 2; // Kopf auf dem Kissen (Osten), Füße nach Westen
+    await flow.run(holdAction(ctx, player, { label: TEXT.mina8.sleepHold, rug: false, steps: [{ pose: 'sleep', sec: 5 }], onTick: (k) => sky.setHour(from + (29 - from) * k) }));
     ctx.mission?.done(2);
     await new Promise((r) => sky.animateTo(29.33, 1.5, r));
     ui.info('<p>Morgendämmerung. Fajr beten.</p>');
     player.heading = Math.atan2(QIBLA.x - player.pos.x, QIBLA.z - player.pos.z);
-    await pray(ctx, flow, 2, 'Halten: Fajr');
+    await pray(ctx, flow, 2, 'Halten: Fajr', { rug: false }); // steht schon auf dem Teppich
     ui.toast('Fajr ✓'); ctx.mission?.done(3);
 
     // Sunnah: Dhikr am al-Mash'ar al-Haram – oder direkt aufbrechen

@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "پرتاب: در سمت راست به پایین بکش (مثل تیرکمان) و رها کن. کشیدن به پهلو = نشانه‌گیری.",
 "Schön, dass du dabei bist.": "خوشحالیم که با ما هستی.",
 "Danach:": "پس از آن:",
-"Absicht für den Hadsch": "نیت حج"
+"Absicht für den Hadsch": "نیت حج",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "پیامبر ﷺ خود میقات‌ها را تعیین کرد – برای جهت‌های گوناگونی که حاجیان از آن می‌آیند. ذوالحلیفه میقات همهٔ کسانی است که از مدینه می‌آیند.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "ابراهیم و پسرش اسماعیل (سلام بر آنان) کعبه را بنا کردند. کعبه پرستیده نمی‌شود، بلکه تنها الله پرستیده می‌شود.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "هاجر به الله توکل کرد و با این حال خودش نیز تلاش کرد. سعی هر دو را به یاد می‌آورد: توکل و تلاش خود انسان.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "روز هشتم ترویه («آب برداشتن») نام دارد: در گذشته حاجیان در این روز برای روزهای بعد آب برمی‌داشتند.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "پیامبر ﷺ فرمود: «حج، عرفه است.» در روز عرفه خطبهٔ وداع را نیز ایراد کرد.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "الله می‌فرماید: «هنگامی که از عرفات روانه شدید، الله را نزد مشعرالحرام یاد کنید.»",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "پرتاب سنگ یاد کردن الله است. یادآور آن است که بنا بر روایت، ابراهیم (سلام بر او) اینجا شیطان را با سنگ راند. خود ستون تنها نشانهٔ مکان است.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "قربانی یادآور ابراهیم (سلام بر او) است: او آماده بود برای الله از عزیزترین خود بگذرد و الله به جای پسرش قربانی‌ای فرستاد. در همین روز مسلمانان سراسر جهان عید قربان را جشن می‌گیرند.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "الله می‌فرماید: «… و باید گرد آن خانهٔ کهن طواف کنند.»",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "در حج تمتع به نظر بیشتر علما دو سعی هست: یکی برای عمره (ایستگاه ۳) و یکی برای حج (اکنون).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "پیامبر ﷺ فرمود: «روزهای تشریق روزهای خوردن، نوشیدن و یاد الله است.»",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "پیامبر ﷺ دستور داد که آخرین کار پیش از رفتن، طواف کعبه باشد.",
+"Geschichte bei al-Bukhārī": "داستان در صحیح بخاری",
+"Überlieferung von Ibn ʿAbbās": "روایت ابن عباس",
+"al-Bukhārī und Muslim": "بخاری و مسلم",
+"Mekka": "مکه",
+"Miqat": "میقات"
 };

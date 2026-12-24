@@ -112,7 +112,7 @@ button:focus-visible { outline: 3px solid #e6c46e; outline-offset: 2px; }
 #hold.on { background: var(--green-hi); transform: scale(.96); box-shadow: 0 0 0 7px rgba(230,196,110,.5); }
 #autoBtn { position: fixed; z-index: 7; right: var(--sr); bottom: var(--sb); padding: 10px 14px; border-radius: 999px; background: rgba(20,37,31,.85); color: #e6c46e; border: 1.5px solid #e6c46e; font-size: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); }
 #autoBtn.on { background: #e6c46e; color: #14251f; }
-body.has-hold #autoBtn { bottom: calc(var(--sb) + 104px); }
+body.has-hold #autoBtn, body.has-hold #fastBtn { display: none; } /* solange man hält (Dua, Gebet), keine Knöpfe über dem Halte-Knopf */
 #stick { position: fixed; z-index: 5; left: var(--sl); bottom: var(--sb); width: 116px; height: 116px; margin: 0; border-radius: 50%; border: 2px solid rgba(245,241,230,.55); background: rgba(20,37,31,.22); pointer-events: none; opacity: .7; transition: opacity .2s; }
 #stick.on { bottom: auto; margin: -58px 0 0 -58px; opacity: 1; }
 @media (hover: hover) and (pointer: fine) { #stick:not(.on) { display: none; } }
@@ -600,3 +600,29 @@ body.driving #counter { visibility: hidden; }
 
 #driveCtl, #driveCtl * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 #driveCtl { transform: translateZ(0); }
+
+/* Fortschritts-Rauten am Handy: zwei ruhige Reihen zu je sechs */
+@media (max-width: 700px) and (orientation: portrait) { #dots { display: grid; grid-template-columns: repeat(6, 8px); gap: 6px 6px; max-width: none; flex: none; } }
+/* Reisekarte auf den Lernkarten */
+.route { margin: 2px 0 10px; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #f3e3c0, #ead3a4); border: 1px solid rgba(160,120,50,.45); }
+.route svg { display: block; width: 100%; height: auto; }
+.rt-all { fill: none; stroke: rgba(120,86,30,.45); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.rt-done { fill: none; stroke: #1f5a46; stroke-width: 3; stroke-linecap: round; }
+.rt-p circle { fill: #fbf5e6; stroke: rgba(120,86,30,.6); stroke-width: 1.5; }
+.rt-p .rt-i { fill: none; stroke: #7a5a28; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rt-p text { font: 600 10.5px Figtree, system-ui, sans-serif; fill: #4b3714; text-anchor: middle; }
+.rt-p.ok circle { stroke: #1f5a46; stroke-width: 2; }
+.rt-p.now circle { fill: #e6c46e; stroke: #1f5a46; stroke-width: 2.5; }
+.rt-p.now .rt-i { stroke: #14251f; } .rt-p.now text { fill: #14251f; font-weight: 700; }
+.rt-me circle { fill: #1f5a46; stroke: #fff; stroke-width: 1.5; }
+.rt-days { display: grid; grid-template-columns: repeat(6, 1fr); background: rgba(255,255,255,.45); }
+.rt-days span { font: 600 11px/1 Figtree, system-ui, sans-serif; text-align: center; padding: 7px 2px; color: #6b5224; border-left: 1px solid rgba(160,120,50,.25); }
+.rt-days span:first-child { border-left: 0; } .rt-days span.ok { color: #1f5a46; } .rt-days span.now { background: #1f5a46; color: #f7f1e1; }
+.learn-card .src { font-size: 12px; color: #7a5716; margin-top: -4px; }
+/* Begriffe zum Antippen */
+button.gl { all: unset; cursor: pointer; border-bottom: 1.5px dotted currentColor; color: #1f5a46; font: inherit; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+button.gl:focus-visible { outline: 2px solid #1f5a46; outline-offset: 2px; border-radius: 3px; }
+#glPop { position: fixed; z-index: 60; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); width: min(460px, calc(100vw - 28px)); box-sizing: border-box; padding: 12px 16px; border-radius: 14px; background: #14251f; color: #f5efe0; border: 1.5px solid #e6c46e; box-shadow: 0 8px 30px rgba(0,0,0,.45); font: 500 15px/1.4 Figtree, system-ui, sans-serif; }
+#glPop b { color: #e6c46e; } #glPop[hidden] { display: none; }
+/* „Los geht's“/„Weiter“ bleibt am unteren Rand der Lernkarte sichtbar */
+.learn-card > .go { position: sticky; bottom: -4px; box-shadow: 0 -10px 18px 6px var(--ivory); }

@@ -274,7 +274,7 @@ export function create(ctx, st) {
         const r = simulate(origin(), dir, v, el, arcPts);
         arc.material.color.setHex(r === 'hit' ? 0x7dffb0 : 0xffe6a0);
         arcGeo.attributes.position.needsUpdate = true; arc.visible = true;
-        player.heading = Math.atan2(dir.x, dir.z);
+        player.heading = Math.atan2(dir.x, dir.z); ui.el.hint.hidden = true; // Hinweis verdeckt sonst die Flugbahn
       } else arc.visible = false;
       if (canThrow) ui.counter(`Steine ${valid} / 7`);
       else if ((ui.counterRaw || '').startsWith('Steine')) ui.counter('');

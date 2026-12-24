@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "Throwing: on the right side, pull downwards (like a slingshot) and let go. Pull sideways = aim.",
 "Schön, dass du dabei bist.": "Nice to have you here.",
 "Danach:": "After that:",
-"Absicht für den Hadsch": "Intention for Hajj"
+"Absicht für den Hadsch": "Intention for Hajj",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "The Prophet ﷺ himself set the Miqat places – for the different directions pilgrims come from. Dhul-Hulayfah is the Miqat for everyone coming from Medina.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "Ibrahim and his son Ismail (peace be upon them) raised the Kaaba. It is not the Kaaba that is worshipped, but Allah alone.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "Hajar trusted in Allah and still made her own effort. The Sa'i recalls both: trust and personal effort.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "The 8th day is called Tarwiyah (“supplying with water”): in the past, pilgrims took water for the coming days on this day.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "The Prophet ﷺ said: “Hajj is Arafah.” On the Day of Arafah he also gave his Farewell Sermon.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "Allah says: “When you pour forth from Arafat, remember Allah at al-Mash'ar al-Haram.”",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "The stoning is a remembrance of Allah. It recalls that, according to tradition, Ibrahim (peace be upon him) drove Satan away with stones here. The pillar itself is only a sign marking the place.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "The sacrifice recalls Ibrahim (peace be upon him): he was ready to give up what was dearest to him for Allah, and Allah replaced his son with a sacrificial animal. On the same day Muslims around the world celebrate Eid al-Adha.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "Allah says: “… and let them walk around the Ancient House.”",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "In Tamattu', most scholars hold that there are two Sa'i: one for the Umrah (station 3) and one for the Hajj (now).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "The Prophet ﷺ said: “The days of Tashriq are days of eating, drinking and remembering Allah.”",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "The Prophet ﷺ instructed that the last thing before departure should be the Tawaf at the Kaaba.",
+"Geschichte bei al-Bukhārī": "Story in al-Bukhārī",
+"Überlieferung von Ibn ʿAbbās": "Narration of Ibn ʿAbbās",
+"al-Bukhārī und Muslim": "al-Bukhārī and Muslim",
+"Mekka": "Mecca",
+"Miqat": "Miqat"
 };

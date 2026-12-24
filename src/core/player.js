@@ -292,6 +292,23 @@ export function createPlayer(ctx, { x = 0, z = 0, heading = 0, color, speed = 1.
     guide.count = n; guide.instanceMatrix.needsUpdate = true; chevA.needsUpdate = true;
   }
 
+  // Anteil (0…1) des Weges Kopf → Kamera, der frei von festen Kästen ist (Höhe c.h, sonst 5 m); Kästen, in/auf denen man steht, zählen nicht
+  function camFree(w) {
+    const dx = w.x - pos.x, dz = w.z - pos.z, y0 = pos.y + 1.7, dy = w.y - y0, reach = Math.hypot(dx, dz) + 1; let best = 1;
+    for (const c of p.colliders) {
+      if (c.type !== 'box' || Math.abs(c.x - pos.x) > reach + c.hw + c.hd || Math.abs(c.z - pos.z) > reach + c.hw + c.hd) continue;
+      const top = c.h ?? 5; if (top < 2 || pos.y > top - 0.5) continue;
+      const cs = Math.cos(c.rot || 0), sn = Math.sin(c.rot || 0), hw = c.hw + 0.35, hd = c.hd + 0.35;
+      const lx0 = (pos.x - c.x) * cs - (pos.z - c.z) * sn, lz0 = (pos.x - c.x) * sn + (pos.z - c.z) * cs;
+      if (Math.abs(lx0) < c.hw && Math.abs(lz0) < c.hd) continue;
+      const vx = dx * cs - dz * sn, vz = dx * sn + dz * cs; // Strahl im Kasten-Raum: Eintritt in das Rechteck
+      let t0 = 0, t1 = best;
+      for (const [o, v, h] of [[lx0, vx, hw], [lz0, vz, hd]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(o) > h) t1 = -1; continue; } const a = (-h - o) / v, b = (h - o) / v; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+      if (t0 < t1 && y0 + dy * t0 < top) best = Math.max(0.16, t0);
+    }
+    return best;
+  }
+
   const p = {
     fig, pos, colliders,
     auto: null,      // Autopilot-Funktion (dt) → { x, z, fast } oder null
@@ -367,7 +384,10 @@ export function createPlayer(ctx, { x = 0, z = 0, heading = 0, color, speed = 1.
       const wantPos = pos.clone().add(off);
       if (ground) wantPos.y = Math.max(wantPos.y, ground(wantPos.x, wantPos.z) + 1);
       const wantLook = pos.clone().add(new THREE.Vector3(fx * 2.5, 1.5, fz * 2.5));
-      const ck = first ? 1 : 1 - Math.exp(-dt * 9);
+      // Kamera nicht in Zelte/Gebäude: erstes Hindernis zwischen Kopf und Kamera suchen, davor anhalten und dafür höher schauen
+      const kFree = camFree(wantPos);
+      if (kFree < 1) { const hx = pos.x + (wantPos.x - pos.x) * kFree, hz = pos.z + (wantPos.z - pos.z) * kFree; wantPos.set(hx, Math.max(pos.y + 1.7, pos.y + 1.7 + (wantPos.y - pos.y - 1.7) * kFree) + (1 - kFree) * 1.1, hz); }
+      const ck = first ? 1 : 1 - Math.exp(-dt * (kFree < 1 ? 16 : 9));
       camPos.lerp(wantPos, ck); camLook.lerp(wantLook, ck); first = false;
       engine.camera.position.copy(camPos);
       engine.camera.lookAt(camLook);

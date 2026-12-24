@@ -169,7 +169,7 @@ export function createRiggedFigure(parent, key = 'casual') {
       // Ohne Handlung: eigene aufrechte Stehhaltung (statt der Tripo-Idle-Animation), beim Gehen die Geh-Animation
       const P = target ? posed[target] : posed.stand, k = 1 - Math.exp(-dt * 7), want = target ? 1 : 1 - wAmt;
       for (const bn of allPoseBones) {
-        const b = bones.get(bn), tq = P && P.q.get(bn);
+        const b = bones.get(bn), tq = P && (P.q.get(bn) || posed.stand.q.get(bn)); // nicht genannte Knochen: Stehhaltung (sonst bleibt z. B. die Hüfte nach dem Sujud verdreht)
         const a = amt.get(bn) + ((tq ? want : 0) - amt.get(bn)) * k; amt.set(bn, a);
         if (tq) cur.get(bn).slerp(tq, k);
         if (a > 0.001) b.quaternion.slerp(cur.get(bn), a); else cur.get(bn).copy(b.quaternion);

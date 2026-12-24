@@ -116,9 +116,9 @@ export function create(ctx, st) {
 
   function drink() {
     if (ctx.progress.sunnah.has('zamzam') && !mZam.visible) return;
-    mZam.hide(); ui.prompt(null); sfx.drink();
+    mZam.hide(); ui.prompt(null); sfx.drink(); sunnah(ctx, 'zamzam'); ctx.mission?.done(4); // sofort zählen (auch wenn man gleich weitergeht)
     player.fig.pose('drink');
-    setTimeout(() => { if (flow.dead) return; player.fig.pose('stand'); ui.toast('Zamzam getrunken'); sunnah(ctx, 'zamzam'); ctx.mission?.done(4); }, 1400);
+    setTimeout(() => { if (flow.dead) return; player.fig.pose('stand'); ui.toast('Zamzam getrunken'); }, 1400);
   }
 
   async function after() {
@@ -214,7 +214,7 @@ export function create(ctx, st) {
           ui.prompt(T.maqamPray, () => {
             ui.prompt(null);
             player.heading = Math.atan2(-p.x, -p.z); // Gesicht zur Kaaba
-            action = holdAction(ctx, player, { label: 'Beten', steps: rakatSteps(2) });
+            action = holdAction(ctx, player, { label: 'Beten', rug: false, steps: rakatSteps(2) }); // Marmorboden im Mataf
           }, { sunnah: true });
         } else if (!action && mZam.inside(p, 1)) ui.prompt(T.zamzamDrink, drink, { sunnah: true });
         else if (!action) ui.prompt(null);

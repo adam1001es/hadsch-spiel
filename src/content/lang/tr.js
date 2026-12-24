@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "Atmak: ekranın sağında aşağı doğru çek (sapan gibi) ve bırak. Yana çekmek = nişan almak.",
 "Schön, dass du dabei bist.": "Seni burada görmek güzel.",
 "Danach:": "Sonra:",
-"Absicht für den Hadsch": "Hac niyeti"
+"Absicht für den Hadsch": "Hac niyeti",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "Peygamber ﷺ mikat yerlerini bizzat belirledi – hacıların geldiği farklı yönler için. Zülhuleyfe, Medine'den gelenlerin mikatıdır.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "Kâbe'yi İbrahim ve oğlu İsmail (selâm onlara olsun) inşa etti. İbadet edilen Kâbe değil, yalnızca Allah'tır.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "Hacer Allah'a güvendi ve yine de kendisi çabaladı. Sa'y ikisini de hatırlatır: tevekkül ve kendi gayretin.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "8. güne Terviye („su tedarik etme“) denir: Eskiden hacılar bu gün sonraki günler için su alırlardı.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "Peygamber ﷺ şöyle buyurdu: „Hac Arafat'tır.“ Arefe günü Veda Hutbesi'ni de okudu.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "Allah şöyle buyurur: „Arafat'tan ayrılıp akın ettiğinizde Meş'ar-i Haram'da Allah'ı anın.“",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "Taş atmak Allah'ı anmaktır. Rivayete göre İbrahim'in (selâm ona olsun) burada şeytanı taşlarla kovduğunu hatırlatır. Sütunun kendisi yalnızca yeri gösteren bir işarettir.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "Kurban, İbrahim'i (selâm ona olsun) hatırlatır: Allah için en sevdiğinden vazgeçmeye hazırdı ve Allah oğlunun yerine bir kurbanlık verdi. Aynı gün dünyanın her yerinde Müslümanlar Kurban Bayramı'nı kutlar.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "Allah şöyle buyurur: „… ve o Eski Ev'i (Kâbe'yi) tavaf etsinler.“",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "Temettu haccında âlimlerin çoğuna göre iki sa'y vardır: biri umre için (3. durak), biri hac için (şimdi).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "Peygamber ﷺ şöyle buyurdu: „Teşrik günleri yeme, içme ve Allah'ı anma günleridir.“",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "Peygamber ﷺ, ayrılmadan önceki son işin Kâbe'yi tavaf olmasını emretti.",
+"Geschichte bei al-Bukhārī": "Buhârî'deki kıssa",
+"Überlieferung von Ibn ʿAbbās": "İbn Abbas rivayeti",
+"al-Bukhārī und Muslim": "Buhârî ve Müslim",
+"Mekka": "Mekke",
+"Miqat": "Mikat"
 };

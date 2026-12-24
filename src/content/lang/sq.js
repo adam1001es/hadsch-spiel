@@ -583,5 +583,22 @@ export default {
 "Werfen: auf der rechten Seite nach unten ziehen (wie eine Schleuder) und loslassen. Seitlich ziehen = zielen.": "Gjuajtja: në anën e djathtë tërhiq poshtë (si llastik) dhe lësho. Tërheqja anash = shenjimi.",
 "Schön, dass du dabei bist.": "Mirë që je me ne.",
 "Danach:": "Pastaj:",
-"Absicht für den Hadsch": "Nijeti për haxh"
+"Absicht für den Hadsch": "Nijeti për haxh",
+"Der Prophet ﷺ hat die Miqat-Orte selbst festgelegt – für die verschiedenen Richtungen, aus denen Pilger kommen. Dhul-Hulaifa ist der Miqat für alle, die aus Medina kommen.": "Vetë Profeti ﷺ i caktoi vendet e mikatit – për drejtimet e ndryshme nga vijnë haxhinjtë. Dhul-Hulejfe është mikati për të gjithë ata që vijnë nga Medina.",
+"Ibrahim und sein Sohn Ismail (Friede sei mit ihnen) errichteten die Kaaba. Angebetet wird nicht die Kaaba, sondern Allah allein.": "Ibrahimi dhe i biri Ismaili (paqja qoftë mbi ta) e ngritën Qaben. Nuk adhurohet Qabja, por vetëm Allahu.",
+"Hadschar vertraute auf Allah und bemühte sich trotzdem selbst. Der Sa'i erinnert an beides: Vertrauen und eigenes Bemühen.": "Haxherja u mbështet tek Allahu dhe megjithatë u përpoq vetë. Sa'ji na kujton të dyja: mbështetjen dhe përpjekjen tonë.",
+"Der 8. Tag heißt Tarwiya („mit Wasser versorgen“): Früher nahmen die Pilger an diesem Tag Wasser für die nächsten Tage mit.": "Dita e 8-të quhet Tervije („furnizim me ujë“): dikur haxhinjtë merrnin këtë ditë ujë për ditët e ardhshme.",
+"Der Prophet ﷺ sagte: „Der Hadsch ist Arafat.“ Am Tag von Arafa hielt er auch seine Abschiedspredigt.": "Profeti ﷺ tha: „Haxhi është Arafati.“ Në Ditën e Arafatit ai mbajti edhe Hutben e Lamtumirës.",
+"Allah sagt: „Wenn ihr von Arafat herbeiströmt, dann gedenkt Allahs bei al-Mash'ar al-Haram.“": "Allahu thotë: „Kur të niseni nga Arafati, përmendeni Allahun te el-Mesh'ar el-Haram.“",
+"Das Werfen ist ein Gedenken an Allah. Es erinnert daran, dass Ibrahim (Friede sei mit ihm) nach der Überlieferung hier den Satan mit Steinen abwehrte. Die Säule selbst ist nur ein Zeichen für den Ort.": "Hedhja e gurëve është përmendje e Allahut. Ajo kujton se, sipas transmetimit, Ibrahimi (paqja qoftë mbi të) e largoi këtu shejtanin me gurë. Vetë shtylla është vetëm shenjë e vendit.",
+"Das Opfer erinnert an Ibrahim (Friede sei mit ihm): Er war bereit, für Allah das Liebste herzugeben, und Allah ersetzte seinen Sohn durch ein Opfertier. Am selben Tag feiern Muslime auf der ganzen Welt das Opferfest.": "Kurbani na kujton Ibrahimin (paqja qoftë mbi të): ai ishte gati të jepte për Allahun më të dashurën, dhe Allahu e zëvendësoi të birin me një kurban. Po atë ditë muslimanët në mbarë botën festojnë Kurban Bajramin.",
+"Allah sagt: „… und sie sollen das altehrwürdige Haus umschreiten.“": "Allahu thotë: „… dhe le ta rrotullojnë Shtëpinë e Lashtë.“",
+"Beim Tamattu' gibt es nach Ansicht der meisten Gelehrten zwei Sa'i: einen für die Umrah (Station 3) und einen für den Hadsch (jetzt).": "Te temettu'i, sipas shumicës së dijetarëve ka dy sa'je: një për umren (stacioni 3) dhe një për haxhin (tani).",
+"Der Prophet ﷺ sagte: „Die Tage von Taschriq sind Tage des Essens, des Trinkens und des Gedenkens an Allah.“": "Profeti ﷺ tha: „Ditët e teshrikut janë ditë të ngrënies, të pirjes dhe të përmendjes së Allahut.“",
+"Der Prophet ﷺ wies an, dass das Letzte vor der Abreise der Tawaf an der Kaaba sein soll.": "Profeti ﷺ urdhëroi që gjëja e fundit para nisjes të jetë tavafi rreth Qabes.",
+"Geschichte bei al-Bukhārī": "Ngjarja te Buhariu",
+"Überlieferung von Ibn ʿAbbās": "Transmetim nga Ibn Abasi",
+"al-Bukhārī und Muslim": "Buhariu dhe Muslimi",
+"Mekka": "Mekë",
+"Miqat": "Mikati"
 };

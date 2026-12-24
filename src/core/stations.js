@@ -177,6 +177,7 @@ export function createStations(ctx) {
       ctx.ui.prompt(null); ctx.ui.hold(null); ctx.ui.auto(false); ctx.ui.coach(null);
       const first = await ctx.ui.learnRecap(L, st);
       ctx.progress.quizN++; if (first) ctx.progress.quizOk++;
+      (ctx.progress.wrong ||= new Set())[first ? 'delete' : 'add'](index); // zum Üben auf dem Endbildschirm
       progressStore.finish(index);
       lastPlayed = index;
       // letzte Station geschafft und alle 12 erledigt: Hadsch erfolgreich → Code für die Urkunde, Freischaltung

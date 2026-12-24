@@ -80,7 +80,7 @@ export function createSky(engine) {
     if (envReady[which]) scene.environment = envReady[which];
   }
 
-  const state = { hour: 12, art: 0, artificial: 0, indoor: false, focus: new THREE.Vector3(), shadowSize: 50, anim: null };
+  const state = { fill: 0.6, hour: 12, art: 0, artificial: 0, indoor: false, focus: new THREE.Vector3(), shadowSize: 50, anim: null };
   const sunDir = new THREE.Vector3(), lightDir = new THREE.Vector3();
   let lastE = null, lastH = 0;
   const warm = new THREE.Color(0xfff0d6), night = new THREE.Color(0x101a30), dayFog = new THREE.Color(0xdcd6cb), duskFog = new THREE.Color(0xd99a6a);
@@ -118,11 +118,11 @@ export function createSky(engine) {
     lightDir.lerp(new THREE.Vector3(0.45, 1, 0.3).normalize(), art * 0.6).normalize(); // Flutlicht schräg von oben → Formen und Schatten sichtbar
     sun.color.setHSL(0.09, 0.6 * (1 - dayK) + 0.1, 0.85).lerp(warm, art * 0.7);
     sun.intensity = Math.max(0.15, dayK * 2.4) + art * 1.7;
-    hemi.intensity = 0.15 + dayK * 0.35 + art * 0.55;
+    hemi.intensity = 0.15 + dayK * (0.35 + state.fill) + art * 0.55; // fill: Himmelslicht am Tag – hellt Schattenseiten auf
     hemi.groundColor.set(0x8c7656).lerp(new THREE.Color(0x4a4036), art * 0.6); // nachts dunklerer Boden-Rückstrahl → mehr Tiefe
     hemi.color.set(0x8fa4c8).lerp(new THREE.Color(0xcfe0f2), dayK).lerp(warm, art * 0.5);
     useEnv(dayK > 0.35 && !state.indoor ? 'day' : 'night');
-    scene.environmentIntensity = dayK > 0.35 ? 0.25 + dayK * 0.2 : 0.15 + art * 0.25;
+    scene.environmentIntensity = dayK > 0.35 ? 0.25 + dayK * (0.2 + state.fill * 0.35) : 0.15 + art * 0.25;
     scene.environmentRotation.y = 0.6;
     const fogC = night.clone().lerp(duskFog, smooth(-0.1, 0.05, e)).lerp(dayFog, smooth(0.05, 0.35, e));
     scene.fog.color.copy(fogC);
@@ -152,6 +152,6 @@ export function createSky(engine) {
       sun.position.copy(state.focus).addScaledVector(lightDir, 400);
       sun.target.position.copy(state.focus);
     },
-    reset() { state.artificial = 0; state.indoor = false; state.focus.set(0, 0, 0); state.shadowSize = 50; state.anim = null; },
+    reset() { state.fill = 0.6; state.artificial = 0; state.indoor = false; state.focus.set(0, 0, 0); state.shadowSize = 50; state.anim = null; },
   };
 }

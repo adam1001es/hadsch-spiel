@@ -78,6 +78,7 @@ export function create(ctx, st) {
   async function prayerAt(p) {
     await ui.choice(TEXT.mina8.prayQ(p.name), p.opts.map((n) => ({ html: `${n} Rak'at`, ok: n === p.rakat, why: n === p.rakat ? `Richtig. ${p.why}` : p.why })));
     player.heading = Math.atan2(-1, 0.4); // grob Richtung Qibla (Westen)
+    ctx.input.yaw = player.heading + 2.35; ctx.input.pitch = 0.05; // Kamera schräg von vorn auf der Straße (hinter der Figur steht das Zelt)
     await pray(ctx, flow, p.rakat, `Halten: ${p.name}`);
     ui.toast(`${p.name} ✓`);
   }
@@ -96,7 +97,7 @@ export function create(ctx, st) {
         // Übernachten: Zeit läuft, solange gehalten wird
         ctx.mission?.done(2);
         ui.info(`<p>${T.sleep}: Nacht unter Sternen in Mina.</p>`);
-        const from = sky.hour;
+        const from = sky.hour; ctx.input.yaw = player.heading + 2.35;
         await flow.run(holdAction(ctx, player, { label: T.sleepHold, steps: [{ pose: 'sleep', sec: 5 }], onTick: (k) => sky.setHour(from + (29 - from) * k) }));
         ctx.mission?.done(3);
       }

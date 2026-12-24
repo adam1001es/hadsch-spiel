@@ -32,7 +32,7 @@ export function createMarker(world, { color = 0xe6c46e, r = 1.6, height = 14 } =
   const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.82, r, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
   const beamG = new THREE.CylinderGeometry(r * 0.55, r * 0.75, height, 24, 1, true); beamG.translate(0, height / 2, 0);
-  const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.FrontSide, fog: false })); // nur von außen sichtbar (steht man darin, kein Schleier im Bild)
   g.add(ring, beam); g.visible = false; world.add(g);
   let t = 0;
   const api = {
@@ -58,14 +58,36 @@ export function pointGoal(ui, player, text, tx, tz) {
   ui.goal(dist > 4 ? `${text} · ${Math.round(dist)} m` : text, -d);
 }
 
+// Gebetsteppich bzw. Schlafmatte unter der Figur (sonst betet/schläft sie auf Asphalt oder Sand)
+let rugTex = null;
+function layRug(ctx, player, kind) {
+  if (!rugTex) {
+    const c = document.createElement('canvas'); c.width = 192; c.height = 320; const g = c.getContext('2d');
+    g.fillStyle = '#7e2a22'; g.fillRect(0, 0, 192, 320); g.strokeStyle = '#e0bd73'; g.lineWidth = 8; g.strokeRect(10, 10, 172, 300); g.lineWidth = 2; g.strokeRect(22, 22, 148, 276);
+    g.fillStyle = '#21405a'; g.beginPath(); g.moveTo(40, 288); g.lineTo(40, 110); g.quadraticCurveTo(48, 70, 96, 40); g.quadraticCurveTo(144, 70, 152, 110); g.lineTo(152, 288); g.fill(); // Gebetsnische zeigt nach vorn
+    g.strokeStyle = '#e0bd73'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#e0bd73'; for (const [x, y, r] of [[96, 96, 12], [96, 200, 20], [66, 250, 7], [126, 250, 7]]) for (const a of [0, Math.PI / 4]) { g.save(); g.translate(x, y); g.rotate(a); g.fillRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4); g.restore(); }
+    rugTex = new THREE.CanvasTexture(c); rugTex.colorSpace = THREE.SRGBColorSpace; rugTex.anisotropy = 4;
+  }
+  const sleep = kind === 'sleep', w = sleep ? 1 : 0.85, l = sleep ? 2.1 : 1.45;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, l), new THREE.MeshStandardMaterial(sleep ? { color: 0x6f7f5a, roughness: 0.95 } : { map: rugTex.clone(), roughness: 0.95 }));
+  const f = sleep ? -0.85 : 0.35, h = player.heading;
+  m.position.set(player.pos.x + Math.sin(h) * f, player.pos.y + 0.045, player.pos.z + Math.cos(h) * f); m.rotation.y = h + Math.PI; m.receiveShadow = true;
+  ctx.engine.world.add(m);
+  return () => { m.removeFromParent(); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); };
+}
+
 // Halte-Handlung (Gebet, Dua, Schlafen …): solange der Halte-Knopf gedrückt ist, läuft der Fortschritt.
 // steps: Liste von { pose, sec } – die Figur geht die Haltungen der Reihe nach durch.
-export function holdAction(ctx, player, { label, steps = [{ pose: 'dua', sec: 3 }], onTick, rest = 'stand' }) {
+export function holdAction(ctx, player, { label, steps = [{ pose: 'dua', sec: 3 }], onTick, rest = 'stand', rug = true }) {
   const { ui, input } = ctx;
   const total = steps.reduce((a, s) => a + s.sec, 0);
   let t = 0, done = false;
   ui.hold(label);
   player.freeze(true);
+  const kind = steps.some((q) => q.pose === 'sujud') ? 'pray' : steps.some((q) => q.pose === 'sleep') ? 'sleep' : null;
+  let roll = rug && kind ? layRug(ctx, player, kind) : null; // Teppich ausrollen, am Ende wieder einrollen
+  const unroll = () => { roll?.(); roll = null; };
   return {
     get progress() { return t / total; },
     get done() { return done; },
@@ -77,13 +99,13 @@ export function holdAction(ctx, player, { label, steps = [{ pose: 'dua', sec: 3 
         for (const s of steps) { if (t < acc + s.sec) { pose = s.pose; break; } acc += s.sec; }
         player.fig.pose(pose);
         onTick?.(t / total, dt);
-        if (t >= total) { done = true; ui.hold(null); player.fig.pose(rest); player.freeze(false); input.holding = false; }
+        if (t >= total) { done = true; unroll(); ui.hold(null); player.fig.pose(rest); player.freeze(false); input.holding = false; }
       } else if (t > 0 && t < total) {
         player.fig.pose(steps[0].pose === 'stand' ? 'stand' : steps[0].pose);
       }
       ui.holdPct(done ? null : t / total); // Fortschritt direkt über dem Halte-Knopf
     },
-    cancel() { done = true; ui.hold(null); ui.holdPct(null); player.freeze(false); player.fig.pose(rest); },
+    cancel() { done = true; unroll(); ui.hold(null); ui.holdPct(null); player.freeze(false); player.fig.pose(rest); },
   };
 }
 
@@ -138,8 +160,8 @@ export async function promptAt(ctx, flow, label, inside = () => true, opts = {})
 }
 
 // Gebet als Halte-Handlung: Figur geht Stehen/Ruku'/Sujud durch.
-export function pray(ctx, flow, rakat, label = 'Halten: beten') {
-  return flow.run(holdAction(ctx, ctx.player, { label, steps: rakatSteps(rakat) }));
+export function pray(ctx, flow, rakat, label = 'Halten: beten', opts = {}) {
+  return flow.run(holdAction(ctx, ctx.player, { label, steps: rakatSteps(rakat), ...opts }));
 }
 
 // Winkel zum Ziel relativ zur Blickrichtung (für Qibla-Anzeige)
