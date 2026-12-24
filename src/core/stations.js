@@ -17,6 +17,7 @@ import * as haramVisit from '../stations/haramVisit.js';
 import * as nabawiVisit from '../stations/nabawiVisit.js';
 import * as restStop from '../stations/restStop.js';
 import * as roadtrip from '../stations/roadtrip.js';
+import * as coast from '../stations/coast.js';
 import { progressStore, unlockStore } from './progress.js';
 import { createLife } from '../world/life.js';
 
@@ -148,6 +149,7 @@ export function createStations(ctx) {
   ctx.city = (from, where = 'mecca') => { ctx.stationIndex = 'city-' + where; return scene((c) => meccaCity.create(c, { from, where })); };
   // Neue Bereiche des Lebensspiels erscheinen NICHT im Startmenü, sondern nur in der Welt (Wegweiser in Mekka/Medina)
   ctx.bauhof = (from = 'mecca') => { ctx.stationIndex = 'bauhof'; return scene((c) => buildyard.create(c, { from })); };
+  ctx.coast = (from = 'mecca') => { ctx.stationIndex = 'coast'; return scene((c) => coast.create(c, { from })); }; // Rotes Meer mit Jetski
   ctx.haramVisit = () => { ctx.stationIndex = 'haram'; return scene(haramVisit.create); };   // in die Haram zur Kaaba (Lebensspiel)
   ctx.nabawiVisit = () => { ctx.stationIndex = 'nabawi'; return scene(nabawiVisit.create); }; // in die Prophetenmoschee
   ctx.drive = (from, to, opts = {}) => { ctx.stationIndex = 'drive'; return scene((c) => drive.create(c, { from, to, ...opts })); };
@@ -164,7 +166,7 @@ export function createStations(ctx) {
     document.getElementById('gateHajj').onclick = () => { location.hash = ''; location.reload(); };
   };
   const gated = (fn) => (...a) => { if (!unlockStore.cityAllowed()) { ctx.showGate(); return; } return fn(...a); };
-  for (const k of ['city', 'balloon', 'bauhof', 'roadtrip']) ctx[k] = gated(ctx[k]);
+  for (const k of ['city', 'balloon', 'bauhof', 'roadtrip', 'coast']) ctx[k] = gated(ctx[k]);
   let trialSave = 0, trialWarned = 0, trialT = 0;
 
   ctx.next = async () => {

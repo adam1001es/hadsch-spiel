@@ -25,8 +25,10 @@ import { offroadRamps, buildOffroad } from '../life/offroad.js';
 import { createShops } from '../life/shops.js';
 import { createJobs } from '../life/jobs.js';
 import { buildStreetscape } from '../world/streetscape.js';
+import { createActivities, freeSpot } from '../life/activities.js';
+import { DIRT_COLORS } from '../life/vehicles.js';
 import { wallet } from '../life/wallet.js';
-import { SHOPS, PRICES, JOBS } from '../content/life.js';
+import { SHOPS, PRICES, JOBS, ACT, COAST } from '../content/life.js';
 import { BORROW } from '../content/life.js';
 import * as sfx from '../core/sfx.js';
 import { skinBalloon } from '../world/balloonSkin.js';
@@ -44,7 +46,7 @@ const LAYOUT = {
   mecca: {
     bx: -55, plaza: { x0: -150, x1: 230, z0: 205, z1: 263 }, roadZ: 470, endZ: 600, square: { x0: -150, x1: 40 },
     hotelH: [90, 170], style: 'mecca', alt: 'glass',
-    dates: [-66, 330], zamzam: [20, 232], pigeons: [-100, 234], balloon: [-100, 565], bus: [0, 495], bauhof: [22, 494], haramInfo: [-20, 212],
+    dates: [-66, 330], zamzam: [20, 232], pigeons: [-100, 234], balloon: [-100, 565], bus: [0, 495], bauhof: [22, 494], coast: [33, 494], lauf: [[-50, 512], [-28, 508], [-4, 512], [9, 526], [8, 552], [-4, 570], [-26, 575], [-52, 570], [-74, 578], [-84, 556], [-72, 536], [-54, 528]], haramInfo: [-20, 212],
     gate: [-35, 209], mats: [10, 236], bounds: { x0: -420, x1: 1250, z0: -240, z1: 680 },
     fountain: [-18, 541], bazaar: { x: -20, z: 590, n: 7, dir: -1 }, cafe: [[18, 522], [25, 527], [18, 532], [25, 537], [32, 522], [32, 532]],
     mosques: [{ x: -128, z: 578, ry: Math.PI / 2, spot: [-114, 578] }, { x: 85, z: 448, ry: 0, spot: [85, 460], court: { x0: 74, x1: 96, z0: 456, z1: 466 } }],
@@ -52,7 +54,7 @@ const LAYOUT = {
   medina: {
     bx: 0, plaza: { x0: -225, x1: 225, z0: 113, z1: 190 }, roadZ: 430, endZ: 560, square: { x0: -120, x1: 120 },
     hotelH: [45, 90], style: 'medina', alt: 'medina',
-    dates: [-11, 300], zamzam: [40, 160], pigeons: [-70, 160], balloon: [-70, 525], bus: [40, 455], bauhof: [62, 454], haramInfo: [24, 118],
+    dates: [-11, 300], zamzam: [40, 160], pigeons: [-70, 160], balloon: [-70, 525], bus: [40, 455], bauhof: [62, 454], coast: [73, 454], lauf: [[-16, 474], [8, 474], [34, 482], [46, 502], [50, 526], [32, 540], [6, 538], [-22, 540], [-44, 530], [-38, 508], [-24, 494], [-4, 480]], haramInfo: [24, 118],
     gate: [40, 115], mats: [-30, 128], bounds: { x0: -320, x1: 1250, z0: -260, z1: 600 },
     fountain: [8, 510], bazaar: { x: 0, z: 551, n: 7, dir: -1 }, cafe: [[64, 486], [71, 491], [64, 496], [71, 501], [78, 486], [78, 496]],
     mosques: [{ x: 100, z: 530, ry: -Math.PI / 2, spot: [86, 530] }, { x: 100, z: 408, ry: 0, spot: [100, 420], court: { x0: 89, x1: 111, z0: 416, z1: 426 } }],
@@ -228,6 +230,8 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   // Wegweiser zu den Bereichen des Lebensspiels (erscheinen in der Welt, nicht im Startmenü)
   { const [x, z] = L.bauhof; const sg = sign(world, x, z, 0, BUILDYARD.sign, { w: 3.4, h: 1.1, y: 2.6 });
     SPOTS.push({ obj: sg, color: 'blue', radius: 8, near: 2.6, push: 0.03, key: 'bauhof', x, z: z + 1.8, label: BUILDYARD.go, run() { sfx.bus(); ctx.bauhof?.(where); } }); }
+  { const [x, z] = L.coast; const sg = sign(world, x, z, 0, COAST.sign, { w: 3.6, h: 1.1, y: 2.6 });
+    SPOTS.push({ obj: sg, color: 'blue', radius: 8, near: 2.6, push: 0.03, key: 'coast', x, z: z + 1.8, label: COAST.go, run() { sfx.bus(); ctx.coast?.(where); } }); }
   // Infotafeln an den Wahrzeichen
   { const [x, z] = L.haramInfo; const pq = plaque(world, x, z, 0);
     SPOTS.push({ obj: pq, color: 'gold', radius: 6, near: 2, key: 'info-main', x, z: z + 1.2, label: medina ? C.nabawiDo : C.haramDo, run() { ui.info(`<p>${medina ? C.nabawi : C.haram}</p>`); ui.el.panel.classList.remove('collapsed'); } }); }
@@ -339,8 +343,8 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
     });
   }
   // Karte
-  const poiIcon = { dates: '🌴', zamzam: '💧', pigeons: '🕊️', balloon: '🎈', bus: '🚌', bauhof: '🧱', 'info-main': '📜', gate: medina ? '🕌' : '🕋' };
-  const poiName = { dates: 'Datteln', zamzam: 'Zamzam', pigeons: 'Tauben', balloon: 'Ballon', bus: medina ? 'Bus nach Mekka' : 'Bus nach Medina', bauhof: 'Sandstein-Bauhof', 'info-main': 'Infotafel', 'info-clock': 'Uhrturm', gate: medina ? 'Prophetenmoschee' : 'Haram (Kaaba)' };
+  const poiIcon = { dates: '🌴', zamzam: '💧', pigeons: '🕊️', balloon: '🎈', bus: '🚌', bauhof: '🧱', coast: '🌊', 'info-main': '📜', gate: medina ? '🕌' : '🕋' };
+  const poiName = { dates: 'Datteln', zamzam: 'Zamzam', pigeons: 'Tauben', balloon: 'Ballon', bus: medina ? 'Bus nach Mekka' : 'Bus nach Medina', bauhof: 'Sandstein-Bauhof', coast: 'Rotes Meer', 'info-main': 'Infotafel', 'info-clock': 'Uhrturm', gate: medina ? 'Prophetenmoschee' : 'Haram (Kaaba)' };
   const map = showMinimap(ctx, {
     title: medina ? 'Karte · Medina' : 'Karte · Mekka', city: where, bounds: L.bounds,
     areas: [...rects, ...(medina ? [{ x0: -230, x1: 230, z0: -190, z1: 190 }] : [])],
@@ -375,7 +379,7 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
     ...L.mosques.map((m) => ({ label: m.name, x: m.spot[0], z: m.spot[1] })),
     { label: medina ? 'Nach Mekka (Autobahn)' : 'Nach Medina (Autobahn)', intercity: other },
   ];
-  const baseActions = [{ label: T.cert, onClick: () => ctx.backToEnding?.() }]; baseActions.base = baseActions.slice();
+  const baseActions = [{ label: '📜 Urkunde', onClick: () => ctx.backToEnding?.() }]; baseActions.base = baseActions.slice();
   // Helikopter-Landeplatz auf dem Südplatz
   const HP = medina ? [-100, 480] : [-122, 522];
   { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -414,7 +418,22 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
   { const jx = ST[0] + 14, jz = ST[1] - 3.5; const sg = sign(world, jx, jz, 0, JOBS.board, { w: 2.8, h: 0.9, y: 2.6 });
     interact.add({ obj: sg, color: 'green', radius: 7, near: 2.4, x: jx, z: jz + 1.6, key: 'jobboard', label: JOBS.boardDo, run: () => jobs.openBoard() }); }
   wallet.show(true);
-  ctx.debugLife = { borrow, traffic, shops, jobs, towers, roofAt, street, spots: SPOTS, jobPlaces, destinations, stands, cross: [bx, RZ + 22], get onRoof() { return onRoof; } }; // für automatische Tests
+  // Aktivitäten allein oder mit allen, die gerade hier sind (src/life/activities.js)
+  const course = buildOffroad(world, ui, wild, groundH, { id: 'wildnis-' + where, name: 'Berg-Parkours' });
+  const lampG = new THREE.CylinderGeometry(0.2, 0.26, 0.42, 8), lampC = [0xe8a33a, 0x3f9fae, 0xc9503a, 0x5a9a5a, 0xd9a0c0];
+  const lantern = (i) => { const g = new THREE.Group(), c = lampC[i % 5], b = new THREE.Mesh(lampG, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1, roughness: 0.3 })), m = new THREE.MeshStandardMaterial({ color: 0xc9a24e, metalness: 0.8, roughness: 0.3 }), t = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.26, 8), m), f = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.07, 8), m); b.position.y = 0.55; t.position.y = 0.88; f.position.y = 0.32; g.add(b, t, f); return g; };
+  const actRects = [square, { ...blvd, x0: bx - 7, x1: bx + 7, z0: PZ.z1 + 10, z1: RZ - 14 }, medina ? { x0: -110, x1: 110, z0: PZ.z0 + 12, z1: PZ.z1 - 10 } : PZ], statics = player.colliders.filter((c) => c.type !== 'fn'), openSpot = freeSpot(actRects, statics, 1.3, (x, z) => Math.hypot(x - HP[0], z - HP[1]) > 11 && Math.hypot(x - ST[0] - 4, z - ST[1]) > 10);
+  const act = createActivities(ctx, { world, player, interact, map, borrow, onChange: () => jobs.refreshActions(),
+    busy: () => (jobs.job ? ACT.busyJob : shops.inside || onRoof || borrow.parachute.active ? ACT.inside : null),
+    defs: [
+      { id: 'lauf', type: 'race', kind: null, pts: L.lauf.map(([x, z]) => ({ x, z })), R: 2.3, H: 2, y: () => 0, reward: (me, r) => (me.t ? [25, 18, 12][Math.min(2, r)] : 0) },
+      { id: 'moto', type: 'race', kind: (i) => 'dirtbike_' + DIRT_COLORS[i % DIRT_COLORS.length], pts: wild.ringPts, R: 5.4, H: 4.4, y: groundH, off: (on) => course.pause(on), reward: (me, r) => (me.t ? [40, 30, 20][Math.min(2, r)] : 0) },
+      { id: 'laterne', type: 'hunt', n: 10, r: 2.2, limit: 300, y: () => 0.25, mesh: lantern, spot: openSpot, reward: (me) => me.n * 3 },
+      { id: 'helfen', type: 'help', coop: true, n: 8, stall: { x: L.zamzam[0], z: L.zamzam[1] + 2.4 }, spot: (r) => { const p = openSpot(r), e = p && Math.hypot(p.x - L.zamzam[0], p.z - L.zamzam[1]); return p && e > 12 && e < 85 ? p : null; } },
+      { id: 'quiz', type: 'quiz', reward: (me) => me.right * 4 },
+    ] });
+  baseActions.extra = act.buttons; jobs.refreshActions();
+  ctx.debugLife = { act, borrow, traffic, shops, jobs, towers, roofAt, street, spots: SPOTS, jobPlaces, destinations, stands, cross: [bx, RZ + 22], get onRoof() { return onRoof; } }; // für automatische Tests
   // ---------- Autobahn nach Medina bzw. Mekka: die Querstraße führt nach Osten aus der Stadt (vereinfachte Lage) ----------
   const HW0 = 420, HW1 = 1200, HWZ = RZ + 10;
   { const asph = new THREE.Mesh(new THREE.PlaneGeometry(HW1 - HW0, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: 0.95 }));
@@ -451,13 +470,12 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
     borrow.parachute.start(x, groundH(x, z) + Math.max(40, ps.y), z, ps.h);
   }
 
-  const course = buildOffroad(world, ui, wild, groundH, { id: 'wildnis-' + where, name: 'Berg-Parkours' });
 
   return {
     update(dt) {
       prayer.update(dt);
       player.update(dt);
-      course.update(borrow.drive, dt); shops.update(dt); jobs.update(dt);
+      course.update(borrow.drive, dt); act.update(dt); shops.update(dt); jobs.update(dt);
       { // Tiefenpuffer genauer, wenn man hoch über der Stadt ist (sonst flackern ferne Hochhäuser auf dem Handy)
         const cam = engine.camera, high = borrow.drive?.spec.air || borrow.parachute.active || player.pos.y > 25, n = high ? 1.2 : 0.2;
         if (cam.near !== n) { cam.near = n; cam.updateProjectionMatrix(); } }
@@ -495,6 +513,6 @@ export function create(ctx, { from, where = 'mecca' } = {}) {
       }
       pigeons.instanceMatrix.needsUpdate = true;
     },
-    dispose() { engine.camera.near = 0.2; engine.camera.updateProjectionMatrix(); jobs.dispose(); wallet.show(false); borrow.dispose(); prayer.dispose(); map.dispose(); interact.dispose(); cityNight.value = 0; ui.prompt(null); ui.goal(null); },
+    dispose() { engine.camera.near = 0.2; engine.camera.updateProjectionMatrix(); act.dispose(); jobs.dispose(); wallet.show(false); borrow.dispose(); prayer.dispose(); map.dispose(); interact.dispose(); cityNight.value = 0; ui.prompt(null); ui.goal(null); },
   };
 }

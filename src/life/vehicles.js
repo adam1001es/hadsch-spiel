@@ -12,7 +12,7 @@ export const DIRT_COLORS = ['orange', 'red', 'green', 'black', 'white', 'yellow'
 export const SMALL_KINDS = ['escooter', 'bicycle', 'ebike', 'motorbike', ...DIRT_COLORS.map((c) => 'dirtbike_' + c)];
 export const isAir = (k) => k === 'helicopter';
 export const CAR_KINDS = ['sedan', 'compact', 'suv', 'minivan', 'hatchback', 'wagon', 'pickup', 'offroad', 'coupe', 'sport'];
-export const VEHICLE_NAME = { sedan: 'Limousine', compact: 'Kleinwagen', suv: 'SUV', minivan: 'Minivan', hatchback: 'Schrägheck', wagon: 'Kombi', pickup: 'Pickup', offroad: 'Geländewagen', coupe: 'Coupé', sport: 'Sportwagen', motorbike: 'Motorrad', bus: 'Bus', escooter: 'E-Scooter', bicycle: 'Fahrrad', ebike: 'E-Bike', helicopter: 'Helikopter', ...Object.fromEntries(DIRT_COLORS.map((c) => ['dirtbike_' + c, 'Geländemotorrad'])) };
+export const VEHICLE_NAME = { sedan: 'Limousine', compact: 'Kleinwagen', suv: 'SUV', minivan: 'Minivan', hatchback: 'Schrägheck', wagon: 'Kombi', pickup: 'Pickup', offroad: 'Geländewagen', coupe: 'Coupé', sport: 'Sportwagen', motorbike: 'Motorrad', jetski: 'Jetski', bus: 'Bus', escooter: 'E-Scooter', bicycle: 'Fahrrad', ebike: 'E-Bike', helicopter: 'Helikopter', ...Object.fromEntries(DIRT_COLORS.map((c) => ['dirtbike_' + c, 'Geländemotorrad'])) };
 const CAR = { seat: [0.37, -0.14, -0.25], pose: 'drive', len: 4.4, wid: 1.9, wheelR: 0.31, vmax: 15, acc: 5, cam: [9.5, 3.6] };
 // hohe Autos: Sitz höher (sonst ragen die Beine unten heraus)
 const TALL = { ...CAR, seat: [0.4, 0.12, -0.25], cam: [10.5, 4], vmax: 50, acc: 7 };
@@ -28,10 +28,11 @@ export const SPEC = {
   bicycle: { seat: [0, 0.14, -0.2], pose: 'ride', len: 1.8, wid: 0.6, wheelR: 0.34, vmax: 7, acc: 3, cam: [6, 2.6] },
   ebike: { seat: [0, 0.16, -0.25], pose: 'ride', len: 1.9, wid: 0.6, wheelR: 0.34, vmax: 12, acc: 4, cam: [6, 2.6] },
   dirt: { seat: [0, 0.16, -0.2], pose: 'ride', len: 2.1, wid: 0.8, wheelR: 0.35, vmax: 45, acc: 11, cam: [7, 2.8], offroad: true },
+  jetski: { seat: [0, 0.34, -0.25], pose: 'ride', len: 3.1, wid: 1.2, wheelR: 1, vmax: 27, acc: 9, cam: [8.5, 3.2], water: true },
   helicopter: { seat: [0.55, 0.45, 2.4], pose: 'drive', len: 11, wid: 3, wheelR: 1, vmax: 95, acc: 14, cam: [22, 8], air: true },
 };
 // Sitzplätze (Fahrer = 0): wie viele Leute passen hinein (gemeinsam fahren im Mehrspieler)
-export const seatsOf = (kind) => (['bicycle', 'escooter', 'ebike', 'bus'].includes(kind) ? 1 : kind === 'motorbike' || kind?.startsWith('dirtbike') || kind === 'sport' || kind === 'coupe' ? 2 : 4);
+export const seatsOf = (kind) => (['bicycle', 'escooter', 'ebike', 'bus'].includes(kind) ? 1 : kind === 'motorbike' || kind === 'jetski' || kind?.startsWith('dirtbike') || kind === 'sport' || kind === 'coupe' ? 2 : 4);
 export const specOf = (kind) => (kind?.startsWith('dirtbike') ? SPEC.dirt : SPEC[kind] || CAR);
 const FILE = (k) => (k === 'bus' ? 'bus.glb' : CAR_KINDS.includes(k) ? `cars/${k}.glb` : `vehicles/${k}.glb`);
 const cache = {};
@@ -83,6 +84,32 @@ function paintLivery(root, m, kind) {
   root.position.copy(sp); root.quaternion.copy(sq); root.updateMatrixWorld(true);
 }
 
+// Jetski (selbst gebaut aus einfachen Formen, Front nach +z, Wasserlinie y ≈ 0,15). Eigenes Modell einsetzen: Datei
+// public/assets/models/vehicles/jetski.glb ablegen und JETSKI_FILE auf true setzen (Front nach +z).
+const JETSKI_FILE = false;
+const SKI_COLORS = [0x1f9fb8, 0xe07a2c, 0xf2c230, 0x2f8a5a];
+let skiN = 0, skiGeo = null;
+function jetskiModel() {
+  if (!skiGeo) {
+    // Rumpf: Querschnitte entlang der Länge (halbe Breite, Kielhöhe, Deckhöhe), vorne spitz und hochgezogen
+    const loft = (rows, ring) => { const pos = [], idx = [], n = ring(rows[0]).length; rows.forEach((r) => ring(r).forEach(([x, y]) => pos.push(x, y, r[0]))); for (let a = 0; a < rows.length - 1; a++) for (let b = 0; b < n - 1; b++) { const i = a * n + b; idx.push(i, i + 1, i + n, i + 1, i + n + 1, i + n); } for (const [a, f] of [[0, 1], [rows.length - 1, 0]]) for (let b = 1; b < n - 1; b++) { const i = a * n; f ? idx.push(i, i + b + 1, i + b) : idx.push(i, i + b, i + b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const h = g.toNonIndexed(); h.computeVertexNormals(); return h; };
+    const hull = loft([[-1.5, 0.5, 0.02, 0.42], [-0.9, 0.58, -0.04, 0.44], [0, 0.6, -0.06, 0.46], [0.8, 0.5, 0, 0.52], [1.25, 0.3, 0.12, 0.6], [1.6, 0.05, 0.36, 0.64]], ([, w, k, d]) => [[0, k], [w * 0.7, k + 0.08], [w, k + 0.24], [w, d - 0.06], [w * 0.86, d], [-w * 0.86, d], [-w, d - 0.06], [-w, k + 0.24], [-w * 0.7, k + 0.08], [0, k]]);
+    const cowl = loft([[0.1, 0.24, 0.42, 0.86], [0.45, 0.32, 0.44, 0.92], [0.85, 0.34, 0.46, 0.82], [1.25, 0.2, 0.54, 0.68], [1.5, 0.05, 0.6, 0.64]], ([, w, k, d]) => [[w, k], [w * 0.95, (k + d) / 2 + 0.05], [w * 0.5, d], [-w * 0.5, d], [-w * 0.95, (k + d) / 2 + 0.05], [-w, k]]);
+    const seat = loft([[-1.25, 0.2, 0.42, 0.72], [-0.8, 0.22, 0.42, 0.74], [-0.45, 0.2, 0.42, 0.7], [0, 0.17, 0.42, 0.72], [0.2, 0.14, 0.42, 0.78]], ([, w, k, d]) => [[w * 1.25, k], [w, d - 0.05], [w * 0.7, d], [-w * 0.7, d], [-w, d - 0.05], [-w * 1.25, k]]);
+    const bar = new THREE.CylinderGeometry(0.022, 0.022, 0.78, 8).rotateZ(Math.PI / 2).translate(0, 1.02, 0.42), post = new THREE.CylinderGeometry(0.04, 0.06, 0.26, 8).rotateX(-0.5).translate(0, 0.94, 0.46);
+    const stripe = loft([[-1.48, 0.512, 0.3, 0.36], [-0.9, 0.592, 0.3, 0.37], [0, 0.612, 0.3, 0.38], [0.8, 0.512, 0.33, 0.42]], ([, w, k, d]) => [[w, k], [w, d], [-w, d], [-w, k]]);
+    const glass = new THREE.PlaneGeometry(0.5, 0.26).rotateX(-0.9).translate(0, 1.0, 0.72);
+    const vest = new THREE.CylinderGeometry(0.215, 0.225, 0.4, 14, 1, true).scale(1.05, 1, 0.8), strap = new THREE.CylinderGeometry(0.222, 0.228, 0.05, 14, 1, true).scale(1.06, 1, 0.82);
+    skiGeo = { hull, cowl, seat, bar, post, stripe, glass, vest, strap };
+  }
+  const c = SKI_COLORS[skiN++ % SKI_COLORS.length], g = new THREE.Group(), M = (o) => new THREE.MeshStandardMaterial(o), add = (k, m) => { const q = new THREE.Mesh(skiGeo[k], m); q.castShadow = true; g.add(q); return q; };
+  const dark = M({ color: 0x23272b, roughness: 0.6 });
+  add('hull', M({ color: 0xf6f4ee, roughness: 0.3, side: THREE.DoubleSide })); add('cowl', M({ color: c, roughness: 0.28, metalness: 0.15, side: THREE.DoubleSide })); add('stripe', M({ color: c, roughness: 0.35, side: THREE.DoubleSide })); add('seat', M({ color: 0x2b2f34, roughness: 0.75, side: THREE.DoubleSide })); add('bar', dark); add('post', dark);
+  add('glass', M({ color: 0x9fc4d0, transparent: true, opacity: 0.45, roughness: 0.1, side: THREE.DoubleSide })).castShadow = false;
+  const v = new THREE.Group(); v.name = 'vest'; const vm = new THREE.Mesh(skiGeo.vest, M({ color: 0xf26a1b, roughness: 0.75, side: THREE.DoubleSide })), sm = new THREE.Mesh(skiGeo.strap, M({ color: 0xffe9a0, roughness: 0.5, side: THREE.DoubleSide })); v.add(vm, sm); v.visible = false; g.add(v); // Schwimmweste des Fahrers
+  return g;
+}
+
 const isIn = (o, p) => { for (let q = o; q; q = q.parent) if (q === p) return true; return false; };
 
 export function makeVehicle(world, kind, { shadows = true, driver = false, livery = kind === 'helicopter' } = {}) {
@@ -90,7 +117,10 @@ export function makeVehicle(world, kind, { shadows = true, driver = false, liver
   const root = new THREE.Group(); world.add(root);
   const v = { kind, spec, root, wheels: [], ready: false, spin: 0, name: VEHICLE_NAME[kind] || 'Auto', driver: null };
   if (driver) { v.driver = driverMesh(); v.driver.position.set(spec.seat[0], spec.seat[1] + (kind === 'motorbike' ? 0.15 : 0.5), spec.seat[2]); root.add(v.driver); }
-  loadVehicle(kind).then((sc) => {
+  if (kind === 'jetski' && !JETSKI_FILE) {
+    const m = jetskiModel(); root.add(m); v.ready = true; const vest = m.getObjectByName('vest'); vest.position.set(0, 0.99, -0.24); vest.rotation.x = 0.3;
+    v.vest = (on) => { vest.visible = !!on; };
+  } else loadVehicle(kind).then((sc) => {
     if (!sc || !root.parent) return;
     const raw = sc.clone(true), m = new THREE.Group(); m.add(raw); root.add(m);
     // auf Mitte und Boden setzen (manche Modelle sind im Paket verschoben)

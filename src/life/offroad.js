@@ -54,11 +54,13 @@ export function buildOffroad(world, ui, { ramps, ringPts }, ground, { id = 'wild
   const rings = ringPts.map((p) => { const y = ground(p.x, p.z) + 4.6, mesh = new THREE.Mesh(ringGeo, ringOff); mesh.position.set(p.x, y, p.z); mesh.rotation.y = p.h; world.add(mesh); return { ...p, y, mesh }; });
   const C = { next: 0, t: 0, on: false };
   const bestOf = () => { try { return +(localStorage.getItem('hp-parkour-' + id) || 0); } catch { return 0; } };
-  let prev = null;
+  let prev = null, paused = false;
   const reset = () => { C.on = false; C.next = 0; for (const q of rings) q.mesh.visible = true; };
   return {
     start: rings[0], rings,
+    pause(on) { paused = on; reset(); for (const q of rings) q.mesh.visible = !on; }, // während eines gemeinsamen Rennens (activities.js)
     update(D, dt) {
+      if (paused) { prev = null; return; }
       const r = rings[C.next];
       if (D && r && prev) { // Ebene des Rings überquert (klappt auch bei hohem Tempo)
         const fx = Math.sin(r.h), fz = Math.cos(r.h), a0 = (prev.x - r.x) * fx + (prev.z - r.z) * fz, a1 = (D.x - r.x) * fx + (D.z - r.z) * fz;

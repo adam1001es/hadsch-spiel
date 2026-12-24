@@ -47,7 +47,7 @@ export function createMulti(ctx) {
       ...(ctx.ride ? { r: ctx.ride.d, si: ctx.ride.si } : {}), ...(ctx.para ? { pc: ctx.para.phase === 'glide' ? 2 : 1 } : {}) }; // pc = Fallschirm (1 freier Fall, 2 Schirm offen) // r = Fahrer, bei dem man mitfährt, si = Sitz
   }
   const totals = () => { const now = Date.now(), by = {}; let n = 0; for (const [id, a] of Object.entries(alive)) { if (now - a.t > 25000) { delete alive[id]; continue; } n++; by[a.s] = (by[a.s] || 0) + 1; } return { n, by }; };
-  const status = () => ({ online: settings.online !== false, connected, code, me: initial(), total: connected ? totals() : { n: 0, by: {} }, others: Object.entries(states).map(([id, s]) => ({ id, col: colorOf(id), ...s })) });
+  const status = () => ({ online: settings.online !== false, connected, code, me: initial(), myCol: colorOf(myId), total: connected ? totals() : { n: 0, by: {} }, others: Object.entries(states).map(([id, s]) => ({ id, col: colorOf(id), ...s })) });
   const changed = () => onChange(status());
 
   function clearOthers() { states = {}; for (const k of Object.keys(seen)) delete seen[k]; for (const f of figs.values()) f.world.remove(f.fig.root); figs.clear(); }
@@ -106,6 +106,8 @@ export function createMulti(ctx) {
     // geglättete Lage eines Mitspielers (für Mitfahrer): { x, y, z, h, veh } oder null
     vehOf(id) { const f = figs.get(id); return f?.veh ? f : null; },
     stateOf(id) { return states[id] || null; },
+    figOf(id) { const f = figs.get(id); return f ? f.fig.root : null; }, // Figur eines Mitspielers (Sprechblasen)
+    get vehicles() { return [...figs.values()].filter((f) => f.veh); }, // Fahrzeuge der Mitspieler (z. B. Gischt der Jetskis)
     get room() { return code; }, // privater Raum (leer = alle online)
     // Ereignis an alle anderen am selben Ort senden; false, wenn (noch) nicht verbunden
     send(t, d) { if (!client || !connected || !sub || ctx.stationIndex !== loc) return false; client.publish(evSub().slice(0, -1) + myId, JSON.stringify({ t, d }), { qos: 0 }); return true; },
@@ -151,7 +153,7 @@ export function createMulti(ctx) {
         f.vr = (f.vr || 0) + Math.atan2(Math.sin((s.vr || 0) - (f.vr || 0)), Math.cos((s.vr || 0) - (f.vr || 0))) * k;
         const v = Math.hypot(f.x - ox, f.z - oz) / Math.max(dt, 1e-3);
         // Mitspieler im Fahrzeug: Fahrzeug an seiner Position, Figur sitzt im Sitz
-        if (s.v && (!f.veh || f.veh.kind !== s.v || f.lv !== !!s.lv)) { f.veh?.root.removeFromParent(); f.veh = makeVehicle(world, s.v, { livery: s.v === 'helicopter' || !!s.lv }); f.lv = !!s.lv; }
+        if (s.v && (!f.veh || f.veh.kind !== s.v || f.lv !== !!s.lv)) { f.veh?.root.removeFromParent(); f.veh = makeVehicle(world, s.v, { livery: s.v === 'helicopter' || !!s.lv }); f.lv = !!s.lv; f.veh.vest?.(true); }
         if (!s.v && f.veh) { f.veh.root.removeFromParent(); f.veh = null; }
         if (f.veh) {
           const R = f.veh.root; R.position.set(f.x, f.y, f.z); R.rotation.order = 'YXZ'; R.rotation.set(f.vp, f.h, f.vr); R.updateMatrixWorld(true);

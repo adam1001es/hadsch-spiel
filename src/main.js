@@ -114,7 +114,7 @@ for (const bx of ctx.bonus || []) {
     else ui.toast('Dieser Code stimmt nicht. Bitte genau so eingeben, wie er auf der Urkunde steht.', 3200);
   });
 }
-{ const bm = { '#mekka': 0 }[location.hash]; if (location.hash === '#ballon' || location.hash === '#medina' || location.hash === '#bauhof' || location.hash === '#strecke') setTimeout(() => { readProfile(); startScreen.hidden = true; current = null; location.hash === '#ballon' ? ctx.balloon('mecca') : location.hash === '#bauhof' ? ctx.bauhof() : location.hash === '#strecke' ? ctx.roadtrip('mecca', 'medina', { vehicle: 'sport' }) : ctx.city(null, 'medina'); }, 0); if (bm != null) setTimeout(() => { readProfile(); startScreen.hidden = true; current = null; ctx.bonus[bm].go(); }, 0); }
+{ const bm = { '#mekka': 0 }[location.hash]; if (location.hash === '#ballon' || location.hash === '#medina' || location.hash === '#bauhof' || location.hash === '#strecke' || location.hash === '#meer') setTimeout(() => { readProfile(); startScreen.hidden = true; current = null; location.hash === '#ballon' ? ctx.balloon('mecca') : location.hash === '#bauhof' ? ctx.bauhof() : location.hash === '#meer' ? ctx.coast() : location.hash === '#strecke' ? ctx.roadtrip('mecca', 'medina', { vehicle: 'sport' }) : ctx.city(null, 'medina'); }, 0); if (bm != null) setTimeout(() => { readProfile(); startScreen.hidden = true; current = null; ctx.bonus[bm].go(); }, 0); }
 // Weiterspielen, wenn es einen gespeicherten Stand gibt
 const resume = document.getElementById('resumeBtn');
 if (prog.next > 0 && prog.next < content.STATIONS.length) {
@@ -185,7 +185,7 @@ setBox.addEventListener('click', (e) => { if (e.target === setBox) setBox.hidden
 // ---------- Zusammen spielen ----------
 {
   const $ = (id) => document.getElementById(id);
-  const where = (s) => (s === 'kaaba' ? 'in der Kaaba' : s === 'city-mecca' ? 'in den Straßen von Mekka' : s === 'city-medina' ? 'in den Straßen von Medina' : s === 'drive' ? 'im Bus' : s === 'balloon' ? 'im Heißluftballon' : s === 'bauhof' ? 'im Sandstein-Bauhof' : s === 'haram' ? 'in der Haram' : s === 'nabawi' ? 'in der Prophetenmoschee' : s === 'road' ? 'auf der Fahrt Mekka–Medina' : s === 'rest' ? 'am Rastplatz' : s >= content.STATIONS.length ? 'bei der Urkunde' : typeof s === 'number' ? `Station ${s + 1}: ${content.STATIONS[s].title}` : 'am Start');
+  const where = (s) => (s === 'kaaba' ? 'in der Kaaba' : s === 'city-mecca' ? 'in den Straßen von Mekka' : s === 'city-medina' ? 'in den Straßen von Medina' : s === 'drive' ? 'im Bus' : s === 'balloon' ? 'im Heißluftballon' : s === 'bauhof' ? 'im Sandstein-Bauhof' : s === 'haram' ? 'in der Haram' : s === 'nabawi' ? 'in der Prophetenmoschee' : s === 'road' ? 'auf der Fahrt Mekka–Medina' : s === 'rest' ? 'am Rastplatz' : s === 'coast' ? 'am Roten Meer' : s >= content.STATIONS.length ? 'bei der Urkunde' : typeof s === 'number' ? `Station ${s + 1}: ${content.STATIONS[s].title}` : 'am Start');
   const render = (st) => {
     $('multiOnline').checked = st.online;
     $('multiOff').hidden = !!st.code; $('multiOn').hidden = !st.code; $('multiShow').textContent = st.code || '----';

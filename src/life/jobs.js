@@ -18,6 +18,7 @@ export function createJobs(ctx, { world, player, interact, borrow, map, shops, p
   // ---------- Auswahl (Jobbörse) ----------
   const pop = document.createElement('div'); pop.id = 'jobPop'; pop.hidden = true; document.body.appendChild(pop);
   function openBoard() {
+    if (ctx.actBusy?.()) return;
     pop.innerHTML = `<div class="jb-card"><div class="jb-head"><span>💼 ${T.title}</span><button type="button" class="jb-x" aria-label="Schließen">✕</button></div>
       <p class="jb-sub">${T.sub} · 💰 ${wallet.sar} SAR</p><div class="jb-list">${T.list.map((j) => `<button type="button" data-j="${j.id}"><span class="i">${j.icon}</span><span><b>${j.name}</b>${j.info}</span><em>${j.pay}</em></button>`).join('')}</div>
       ${job ? `<p style="margin-top:12px"><button type="button" class="jb-cancel" style="padding:8px 12px;border-radius:10px;border:1px solid #b5402a;background:#fff;color:#b5402a">${T.cancel}</button></p>` : ''}</div>`;
@@ -57,10 +58,11 @@ export function createJobs(ctx, { world, player, interact, borrow, map, shops, p
   // Aktionsleiste: Jobs und eigenes Auto
   function refreshActions() {
     baseActions.length = 0;
-    baseActions.push(...(baseActions.base || []));
-    baseActions.push({ label: T.open, kind: 'primary', onClick: () => openBoard() });
+    const ex = baseActions.extra?.() || []; // Aktivitäten, Grüßen
+    baseActions.push(...ex.slice(0, 1), { label: T.open, kind: 'primary', onClick: () => openBoard() }, ...ex.slice(1));
     const cars = wallet.owned('car:');
     if (cars.length) baseActions.push({ label: T.myCar, onClick: () => { const k = cars[cars.length - 1].slice(4), h = player.heading; borrow.rent(k, player.pos.x + Math.cos(h) * 3.5, player.pos.z - Math.sin(h) * 3.5, h, k === 'sport'); } });
+    baseActions.push(...(baseActions.base || [])); // Urkunde zuletzt
     if (!borrow.driving && !shops.inside) ui.actions(baseActions);
   }
   let carsN = -1;

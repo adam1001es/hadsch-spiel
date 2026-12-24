@@ -22,7 +22,7 @@ const LS = 'hp-life';
 const addGood = () => { try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); o.v = 1; o.amanah = (o.amanah || 0) + 1; localStorage.setItem(LS, JSON.stringify(o)); } catch { /* egal */ } };
 
 // Sprechblase über einem Punkt (DOM, wandert mit der Kamera)
-function bubbles(engine) {
+export function bubbles(engine) {
   const list = [];
   const v = new THREE.Vector3();
   return {
@@ -188,7 +188,7 @@ export function createBorrow(ctx, opts) {
   const RENT = [...SMALL_KINDS, 'escooter', 'bicycle', 'motorbike', ...CAR_KINDS];
   let spawnT = 0;
   function keepNearby(dt) {
-    if ((spawnT -= dt) > 0 || drive || pending || para?.active || pax) return; spawnT = 2;
+    if (opts.rentNear === false || (spawnT -= dt) > 0 || drive || pending || para?.active || pax) return; spawnT = 2;
     const px = player.pos.x, pz = player.pos.z;
     // weit entfernte Verleih-Fahrzeuge wegräumen
     for (const P of parked.slice()) if (P.src === 'rent' && P !== drive?.P && Math.hypot(P.x - px, P.z - pz) > 160) { P.veh.root.removeFromParent(); if (P.ia) interact.remove(P.ia); parked.splice(parked.indexOf(P), 1); }
@@ -223,6 +223,7 @@ export function createBorrow(ctx, opts) {
   function enter(P) {
     if (drive) return;
     P.parked = false; P.mine = true;
+    P.veh.vest?.(true);
     drive = { P, veh: P.veh, spec: P.veh.spec, x: P.veh.root.position.x, z: P.veh.root.position.z, h: P.veh.root.rotation.y, v: 0, steer: 0, y: P.veh.root.position.y, vy: 0 };
     // Fahrer in die Mitte des freien Bereichs: unten liegen die Fahrknöpfe (~170 px), oben Titel/Knöpfe (~150 px)
     engine.setViewShift?.((w, h) => Math.max(-0.12, Math.min(0.05, (150 - 170) / h / 2 - (h > w ? 0.06 : 0.02))));
@@ -236,14 +237,17 @@ export function createBorrow(ctx, opts) {
     if (drive.spec.air && !seenStunt) { seenStunt = true; setTimeout(() => ui.toast('Akrobatik: Joystick schnell ganz nach hinten schnippen = Looping, schnell zur Seite = Rolle (im Schweben: Drehung)', 5000), 1500); }
     if (!seenInfo) { seenInfo = true; ui.info(`<p>${T.info}</p>`); } // einmal erklären (Karte bleibt zu, „i“ zeigt einen Punkt)
   }
-  function exit(giveBack = false) {
+  function exit(giveBack = false, force = false) {
     if (!drive) return;
     const D = drive, P = D.P;
     let roofExit = false;
-    if (D.spec.air && D.y > ground(D.x, D.z) + 0.6) { // auf einem Dach gelandet? Dann dort aussteigen
+    if (!force && D.spec.water && opts.canLeave && !opts.canLeave(D.x, D.z)) { ui.toast(opts.leaveHint || T.landFirst, 2600); return; } // Jetski: nur am Steg oder Strand aussteigen
+    if (force) D.veh.root.position.y = ground(D.x, D.z);
+    else if (D.spec.air && D.y > ground(D.x, D.z) + 0.6) { // auf einem Dach gelandet? Dann dort aussteigen
       if (D.y <= airGround(D.x, D.z, D.y) + 0.6) { const r = onRoofExit(D); if (r === 'no') return; roofExit = !!r; }
       if (!roofExit) { ui.toast(T.landFirst, 2200); return; } // erst landen
     }
+    P.veh.vest?.(false);
     drive = null; player.ride = null; player.freeze(false); player.fig.pose('stand'); ctx.vehicle = null; player.fig.root.rotation.set(0, D.h, 0);
     if (crew.length) multi?.send?.('ride', { a: 'out', to: '*' }); // Mitfahrer steigen auch aus
     crew.length = 0; crewSeat.clear(); asks.clear(); ctx.myVehicle = null; ctx.vehPose = null;
@@ -382,14 +386,14 @@ export function createBorrow(ctx, opts) {
     const mdir = D.h + (D.slip || 0);
     const q = { x: D.x + Math.sin(mdir) * D.v * dt, z: D.z + Math.cos(mdir) * D.v * dt };
     const hit = { x: q.x, z: q.z };
-    resolve(q, S.wid / 2, S.air ? colliders.filter((c) => (c.h ?? 1e9) > D.y + 0.3) : colliders);
+    resolve(q, S.wid / 2, S.air ? colliders.filter((c) => (c.h ?? 1e9) > D.y + 0.3) : S.water ? opts.waterColliders || [] : colliders);
     if (Math.hypot(q.x - hit.x, q.z - hit.z) > 0.02) { D.v *= -0.25; D.slip = 0; } // anprallen und leicht zurückfedern
     D.x = q.x; D.z = q.z;
     if (!S.air) { // Boden folgen; über Kuppen und Rampen abheben (Sprung), weich landen
       const g = ground(D.x, D.z);
       // Wildnis (Berge, Dünen, Schanzen): weniger Schwerkraft, höhere Sprünge, Hüpf-Knopf – man gleitet weiter
       const wild = !!(offroad(D.x, D.z) || (D.air && D.wild)); // immer true/false (undefined ließ den Knopf jedes Bild umschalten → Flackern)
-      if (wild !== !!D.wild) { D.wild = wild; pad.classList.toggle('wild', wild); if (wild && !seenWild) { seenWild = true; ui.toast('🏔️ Wildnis: höhere Sprünge, du gleitest weiter – ⤒ HÜPFEN, Schanzen und goldene Ringe (🏁 auf der Karte)', 4500); } }
+      if (wild !== !!D.wild) { D.wild = wild; pad.classList.toggle('wild', wild); if (wild && !seenWild && !S.water) { seenWild = true; ui.toast('🏔️ Wildnis: höhere Sprünge, du gleitest weiter – ⤒ HÜPFEN, Schanzen und goldene Ringe (🏁 auf der Karte)', 4500); } }
       if (D.air) { D.vy -= (wild ? 10 : 22) * dt; D.y += D.vy * dt; if (D.y <= g) { D.y = g; D.air = false; if (D.vy < -7) { D.v *= wild ? 0.97 : 0.92; } D.vy = 0; } }
       else {
         const gv = Math.max(-25, Math.min(25, (g - D.y) / Math.max(dt, 1e-3))); // Steiggeschwindigkeit des Bodens unter dem Fahrzeug
@@ -406,7 +410,7 @@ export function createBorrow(ctx, opts) {
     const pitchG = S.air ? 0 : Math.atan2(ground(D.x - fx * S.len * 0.4, D.z - fz * S.len * 0.4) - ground(D.x + fx * S.len * 0.4, D.z + fz * S.len * 0.4), S.len * 0.8);
     D.pitch = (D.pitch || 0) + ((S.air ? D.v / S.vmax * 0.38 - D.vy * 0.012 : D.air ? Math.max(-0.4, Math.min(0.4, -D.vy * 0.02)) : pitchG) - (D.pitch || 0)) * Math.min(1, dt * 8);
     R.rotation.x = D.pitch + (D.sPitch || 0);
-    R.rotation.z = S.air ? -D.steer * (0.25 + 0.45 * Math.min(1, Math.abs(D.v) / 40)) + (D.sRoll || 0) : two ? -D.steer * 0.38 * sp2 : -D.steer * 0.04 * sp2; // Zweiräder legen sich in die Kurve
+    R.rotation.z = S.air ? -D.steer * (0.25 + 0.45 * Math.min(1, Math.abs(D.v) / 40)) + (D.sRoll || 0) : two || S.water ? -D.steer * 0.38 * sp2 : -D.steer * 0.04 * sp2; // Zweiräder legen sich in die Kurve
     R.updateMatrixWorld(true);
     if (ctx.vehPose) { ctx.vehPose.vp = R.rotation.x; ctx.vehPose.vr = R.rotation.z; ctx.vehPose.u = D.v; }
     D.veh.roll(D.v, dt, D.steer);
@@ -486,6 +490,7 @@ export function createBorrow(ctx, opts) {
     crew.length = 0; crewSeat.clear(); asks.clear();
     drive = null; player.ride = null; ctx.vehicle = null; ctx.myVehicle = null; ctx.vehPose = null;
     setup.hidden = true; engine.setViewShift?.(null); pad.hidden = true; for (const k of Object.keys(ctl)) ctl[k] = 0; steerOff(); document.body.classList.remove('driving'); ui.el.stick.classList.remove('off');
+    P.veh.vest?.(false);
     // eigenes Fahrzeug bleibt in der eigenen Welt (geparkt: am Taxistand bzw. am Boden unter der Übergabestelle)
     P.parked = true; D.veh.rotor = 0;
     if (P.src === 'stand') { P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; } else { P.x = D.x; P.z = D.z; P.h = D.h; }
@@ -641,6 +646,7 @@ export function createBorrow(ctx, opts) {
       talk.update();
     },
     carry,
+    exit, arm: (on) => { started = !!on; }, addRental, // für Aktivitäten (Startplatz, Los) und Küste (Jetskis am Steg)
     rent(kind, x, z, h, lv) { if (drive) return; const P = addRental(kind, x, z, h, { lv }); enter(P); }, // Probefahrt, eigenes Auto
     get flick() { return flick; }, get passenger() { return pax; }, handOver, enterPax, leavePax, enter, stunt, jumpOut, parachute: para,
     dispose() { para.dispose(); offRide?.(); ctx.crew = null; ctx.ride = null; ctx.myVehicle = null; ctx.vehPose = null; engine.setViewShift?.(null); talk.clear(); pad.remove(); setup.remove(); document.body.classList.remove('driving'); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); if (drive) { player.ride = null; ctx.vehicle = null; } },

@@ -152,6 +152,12 @@ export function burnerKeep() {
 }
 
 // Sanfter, würdiger Hinweiston zur Gebetszeit (wenn keine Adhan-Aufnahme vorhanden ist): drei ruhige Glockentöne
+// kurzer heller Ton (Ring durchfahren, Fund): steigt mit jedem Treffer etwas an
+export function ding(k = 0) {
+  if (!on()) return;
+  const t = ac.currentTime, f = 660 * Math.pow(2, Math.min(12, k) / 12);
+  tone(t, 0.45, f, { gain: 0.08, attack: 0.005 }); tone(t + 0.07, 0.5, f * 1.5, { gain: 0.05, attack: 0.005 });
+}
 export function chime() {
   if (!on()) return;
   const t = ac.currentTime;

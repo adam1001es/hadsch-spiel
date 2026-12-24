@@ -286,3 +286,52 @@ export const JOBS = {
   help: { start: 'Ein Pilger hat sich verlaufen – finde ihn (Ziel auf der Karte).', find: 'Pilger finden', follow: 'Der Pilger folgt dir – bring ihn zur Moschee', goal: 'Pilger zur Moschee begleiten', thanks: '„Möge Allah dich belohnen!“ – 20 SAR und eine gute Tat 🤝' },
   office: { start: 'Büro-Job: Geh zum Hochhaus am Boulevard (Ziel auf der Karte).', go: 'Zum Büro im Hochhaus', enter: '💼 Ins Büro gehen', task: (k) => `Akte ${k}/5 bearbeiten (leuchtender Schreibtisch)`, file: '📄 Akte bearbeiten', fileDone: (k) => `Akte ${k}/5 erledigt ✔`, done: 'Feierabend! 60 SAR verdient 💼' },
 };
+
+// Aktivitäten (src/life/activities.js): allein oder gemeinsam mit allen, die gerade am selben Ort spielen
+export const ACT = {
+  open: '🎯 Aktivitäten',
+  title: 'Aktivitäten',
+  alone: 'Gerade ist niemand sonst hier – alles geht auch allein.',
+  with: (n) => `${n} ${n === 1 ? 'Mitspieler ist' : 'Mitspieler sind'} hier – sie bekommen eine Einladung.`,
+  list: {
+    lauf: { icon: '🏃', name: 'Wettlauf', info: 'Durch alle goldenen Ringe laufen – am Brunnen und Basar vorbei.', pay: 'bis 25 SAR', go: 'Lauf durch die goldenen Ringe!' },
+    moto: { icon: '🏍️', name: 'Motocross in den Bergen', info: 'Mit dem Geländemotorrad über Schanzen und durch 12 Ringe.', pay: 'bis 40 SAR', go: 'Fahr durch die goldenen Ringe!' },
+    ski: { icon: '🌊', name: 'Jetski-Rennen', info: 'Rund um die Insel durch alle Ringe – mit Sprungschanzen.', pay: 'bis 40 SAR', go: 'Fahr durch die goldenen Ringe!' },
+    laterne: { icon: '🏮', name: 'Laternen-Suche', info: 'Zehn Laternen sind in der Stadt versteckt. Wer findet die meisten?', pay: '3 SAR je Laterne', go: 'Finde die Laternen!', unit: 'Laternen', one: 'Laterne' },
+    quiz: { icon: '❓', name: 'Wissens-Duell', info: 'Sechs Fragen rund um den Hadsch – alle antworten gleichzeitig.', pay: '4 SAR je richtige Antwort' },
+    helfen: { icon: '💧', name: 'Zamzam verteilen', info: 'Gemeinsam acht durstigen Pilgern Wasser bringen. Jeder hilft mit.', pay: 'gute Tat', unit: 'Pilger versorgt' },
+    meer: { icon: '♻️', name: 'Meer sauber machen', info: 'Gemeinsam mit dem Jetski zwölf Teile Müll aus dem Wasser fischen.', pay: 'gute Tat', go: 'Sammle den Müll ein!', unit: 'Teile Müll', one: 'Teil Müll' },
+  },
+  coop: 'gemeinsam', versus: 'gegeneinander',
+  invite: (i, n) => `${i} lädt dich ein: ${n}`,
+  join: 'Mitmachen', no: 'Nein danke',
+  lobby: 'Wer macht mit?', startIn: (s) => `Start in ${s} s`, startNow: 'Jetzt starten', cancel: 'Abbrechen',
+  cancelled: 'Aktivität beendet', busyJob: 'Beende zuerst deinen Job.', busy: 'Du machst schon bei einer Aktivität mit.', inside: 'Geh dafür nach draußen.',
+  go: 'LOS!', ring: (i, n) => `Ring ${i}/${n}`, nextRing: 'Nächster Ring',
+  near: (t, m) => `${t} · nächste ${m} m`,
+  foundBy: (i, w) => `${i} hat ${w} gefunden`,
+  fetch: 'Hol Becher am Zamzam-Stand', give: (n) => `Bring den Pilgern Wasser · ${n} Becher`, filled: (n) => `${n} Becher Zamzam geholt`, thanks: 'Jazāk Allāhu khairan!',
+  question: (i, n) => `Frage ${i} von ${n}`, means: (w) => `Was bedeutet „${w}“?`, right: 'Richtig!', wrong: 'Leider falsch.', late: 'Zeit abgelaufen.', wait: 'Warte auf die anderen …', nextQ: 'Weiter',
+  done: 'Geschafft!', you: 'Du', place: (p) => `${p}. Platz`, best: 'Neue Bestzeit!', timeUp: 'Zeit abgelaufen', again: 'Nochmal', close: 'Fertig', running: 'unterwegs …', left: 'ausgestiegen',
+  earned: (n) => `+${n} SAR verdient`, deed: 'Gemeinsam etwas Gutes getan – möge Allah es annehmen.',
+  greet: 'Grüßen', greetTitle: 'Grüßen und rufen',
+  say: ['As-salāmu ʿalaikum!', 'Wa ʿalaikumu s-salām!', 'Hierher! 📍', 'Komm mit!', 'Danke!', 'Super gemacht!', 'Warte kurz!', 'Bis bald!'],
+  hereIdx: 2, calls: (i) => `${i} ruft dich`,
+};
+
+// Küste am Roten Meer (src/stations/coast.js) – erfundener Strandort, vereinfachte Lerndarstellung
+export const COAST = {
+  day: 'Ausflug', title: 'Am Roten Meer',
+  sign: ['البحر الأحمر', 'Rotes Meer · Jetski →'], go: '🌊 Ans Rote Meer fahren',
+  intro: 'Willkommen am <b>Roten Meer</b>! Am Ende des Stegs liegen <b>Jetskis</b> – geh hin und steig ein. Nahe Dschidda kamen früher viele Pilger mit dem Schiff an und reisten von hier weiter nach Mekka. '
+    + 'Unter <b>🎯 Aktivitäten</b> gibt es ein Rennen um die Insel und „Meer sauber machen“, allein oder zusammen.',
+  pier: ['مرسى', 'Bootssteg · Jetski'],
+  back: (m) => `🚌 Mit dem Bus nach ${m ? 'Medina' : 'Mekka'}`, busStop: ['موقف الحافلات', 'Bushaltestelle'],
+  infoSign: 'Infotafel lesen',
+  info: '<b>Das Rote Meer</b> liegt zwischen Afrika und der Arabischen Halbinsel. Es ist warm, sehr salzig und berühmt für seine Korallenriffe. '
+    + '<br><br>„Und Er ist es, Der euch das Meer dienstbar gemacht hat …, auf daß ihr dankbar sein möget!“ <span class="small">(Sure 16, Vers 14 – Übersetzung Bubenheim & Elyas, gekürzt)</span>',
+  tea: '🥤 Etwas trinken', teaDone: 'Ein kühler Fruchtsaft – Bismillah!',
+  tooFar: 'Zum Aussteigen an den Steg oder an den Strand fahren.',
+  mosque: 'Moschee am Meer',
+  ski: 'Am Steg liegen Jetskis bereit. Lenken wie beim Auto, ⚡ für Turbo, ⤒ zum Hüpfen.',
+};

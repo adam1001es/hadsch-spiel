@@ -13,7 +13,7 @@ function render(delta = 0) {
 export const wallet = {
   get sar() { return st.sar; },
   get jobs() { return st.jobs; },
-  add(n) { st.sar += n; st.earned += n; st.jobs++; save(); render(n); },
+  add(n, job = true) { st.sar += n; st.earned += n; if (job) st.jobs++; save(); render(n); },
   spend(n) { if (st.sar < n) return false; st.sar -= n; save(); render(-n); return true; },
   owns: (id) => st.owned.includes(id),
   own(id) { if (!st.owned.includes(id)) { st.owned.push(id); save(); } },

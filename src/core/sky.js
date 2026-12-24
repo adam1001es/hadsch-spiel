@@ -41,7 +41,9 @@ export function createSky(engine) {
       // Bild: oben = Zenit, Zeile 0,5/0,5156 = Horizont, unten ca. 2,8° unter dem Horizont
       vec3 pick(sampler2D t, float rot, vec3 d) {
         float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
-        vec2 uv = vec2(fract(atan(d.z, d.x) / 6.28318 + 0.5 + rot), 1.0 - (90.0 - max(el, -2.5)) / 92.8125);
+        // zwei Schreibweisen desselben Winkels: an der Bildnaht die ohne Sprung nehmen (sonst dünner heller Strich am Himmel)
+        float a = atan(d.z, d.x) / 6.2831853 + 0.5 + rot, u1 = fract(a), u2 = fract(a + 0.5) - 0.5;
+        vec2 uv = vec2(fwidth(u1) <= fwidth(u2) + 1e-5 ? u1 : u2, 1.0 - (90.0 - max(el, -2.5)) / 92.8125);
         return texture2D(t, uv).rgb;
       }
       void main() {

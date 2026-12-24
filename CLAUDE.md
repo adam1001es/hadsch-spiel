@@ -39,6 +39,9 @@ src/
     assets.js          Lädt echte CC0-Texturen (pbr) und HDRI-Umgebungslicht
     textures.js        Canvas-Texturen (Hizam-Kalligrafie stilisiert, Tür, Arkaden)
     terrain.js         Gelände (Mina, Arafat, Muzdalifa)
+    water.js           Wasser mit Wellen und Schaum (Brunnen, Rotes Meer)
+    streetscape.js     Straßenbild Mekka/Medina (Palmen, Brunnen, Laternen, Basar)
+  life/                Lebensspiel in Mekka/Medina (Fahrzeuge, Jobs, Aktivitäten, Läden …), siehe docs/LEBENSSPIEL.md
   stations/            Eine Datei pro Station, exportiert create(ctx)
   content/hajj.js      ALLE Texte, Gebete, Regeln (einzige Quelle)
 public/assets/textures Texturen (Poly Haven, CC0), Quellen im README dort
